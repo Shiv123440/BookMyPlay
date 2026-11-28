@@ -1,36 +1,48 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# BookMyPlay — Running the MVP Application
 
-## Getting Started
+## Quick Start Instructions
 
-First, run the development server:
+The application is fully implemented as a mobile-first full-stack Next.js application with a persistent relational SQLite database (`better-sqlite3`), secure password hashing (`bcryptjs`), and local persistent image storage.
 
+### 1. Start Application Server
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cd bookmyplay
+npm run start -- -p 3000
 ```
+Open your browser to: **[http://localhost:3000](http://localhost:3000)**
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+*(For local hot-reloading development: `npm run dev`)*
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 2. Pre-Seeded Demonstration Accounts
 
-## Learn More
+For quick pitch demonstrations, the login screen provides 1-click **Auto Fill** buttons for:
 
-To learn more about Next.js, take a look at the following resources:
+| Role | Name | Phone | Password | Destination |
+| :--- | :--- | :--- | :--- | :--- |
+| **Turf Owner** | Vikram Singh (Skyline Arena) | `9876500001` | `Password123!` | `/owner` |
+| **Player** | Rahul Sharma | `9876500002` | `Password123!` | `/player` |
+| **Coach** | Coach Rajesh Nair | `9876500003` | `Password123!` | `/coach` |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+---
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## 3. End-to-End Demonstration Walkthrough
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. **Open on Mobile or DevTools Mobile Mode** (`390x844` or `360x740`).
+2. **Owner Flow:**
+   - Tap **Auto Fill** for Turf Owner and click **Sign In**.
+   - Inspect the Owner Dashboard metrics: *My Turfs*, *Pending Requests*, *Confirmed Slots*.
+   - Tap **+ Add New Turf**, fill details (e.g. ₹800/hr, 06:00 to 23:00), upload a photo, and click **Publish Turf Listing**.
+3. **Player Flow:**
+   - Log out or open a separate incognito tab.
+   - Tap **Auto Fill** for Player and click **Sign In**.
+   - Notice the top 3 service pills (*Rent Gear* [Soon], *Book Court* [Active], *Assemble* [Soon]).
+   - Browse the newly created turf in the feed and tap **Select Slot**.
+   - Choose a date and pick an open 1-hour slot (e.g. 18:00 - 19:00).
+   - Tap **Request Booking Slot**. You are redirected to **My Bookings** with status `⏳ Pending Approval`.
+4. **Acceptance & Double-Booking Lock:**
+   - Return to the Turf Owner session and open **Booking Requests**.
+   - Tap **Accept** on the pending request.
+   - Switch back to the Player session to see the confirmed status: `✓ Confirmed Slot`.
+   - Revisit the turf's slot picker to verify the 18:00 - 19:00 slot is now permanently locked (`Booked`) for all players!

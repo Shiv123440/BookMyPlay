@@ -34,3 +34,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local sqlite database & test artifacts
+data/*.db*
+test-results/
+playwright-report/
+test_*.js
+
