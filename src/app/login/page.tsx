@@ -3,6 +3,8 @@
 import React, { useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Image from 'next/image';
+import Link from 'next/link';
+import AuthHero from '@/components/AuthHero';
 import {
   Eye,
   EyeOff,
@@ -180,62 +182,13 @@ function LoginFormContent() {
       <div className="w-full max-w-[420px] rounded-3xl bg-[#0F1612] border border-[#1E2D24] shadow-2xl overflow-hidden flex flex-col">
         
         {/* ======================================================== */}
-        {/* TOP SPORTS TURF PHOTOGRAPHY BANNER CARD                  */}
+        {/* REUSABLE AUTH HERO BANNER WITH TURF NIGHT PHOTOGRAPHY    */}
         {/* ======================================================== */}
-        <div className="relative w-full overflow-hidden bg-[#102B20]">
-          {/* Turf Photography */}
-          <div className="relative h-36 w-full overflow-hidden">
-            <Image
-              src="/turf-banner.jpg"
-              alt="Sports Turf Arena"
-              fill
-              priority
-              unoptimized
-              className="object-cover object-center"
-            />
-            {/* Subtle bottom gradient overlay for seamless dark forest transition */}
-            <div className="absolute inset-0 bg-gradient-to-t from-[#102B20] via-transparent to-black/30" />
-          </div>
-
-          {/* Dark Forest Green Branding Strip */}
-          <div className="px-5 pt-3 pb-4 bg-[#102B20]">
-            <p className="text-xs font-bold text-[#A3E635] tracking-wide flex items-center gap-1.5">
-              <span>BookMyPlay</span>
-            </p>
-
-            {mode === 'LOGIN' ? (
-              <>
-                <h1 className="text-xl font-bold text-white tracking-tight mt-1 leading-snug">
-                  <span className="sr-only">BookMyPlay — </span>
-                  Your next game starts here.
-                </h1>
-                <p className="text-xs text-slate-300/80 mt-0.5">
-                  Find your court. Bring your game.
-                </p>
-              </>
-            ) : registerStep === 1 ? (
-              <>
-                <h1 className="text-xl font-bold text-white tracking-tight mt-1 leading-snug">
-                  <span className="sr-only">BookMyPlay — </span>
-                  Find your place in the game.
-                </h1>
-                <p className="text-xs text-slate-300/80 mt-0.5">
-                  Play. Connect. Learn. Earn.
-                </p>
-              </>
-            ) : (
-              <>
-                <h1 className="text-xl font-bold text-white tracking-tight mt-1 leading-snug">
-                  <span className="sr-only">BookMyPlay — </span>
-                  Your next game awaits.
-                </h1>
-                <p className="text-xs text-slate-300/80 mt-0.5">
-                  Play. Connect. Learn. Earn.
-                </p>
-              </>
-            )}
-          </div>
-        </div>
+        <AuthHero
+          title="Your next game awaits."
+          subtitle="Play. Connect. Learn. Earn."
+          badge="BookMyPlay"
+        />
 
         {/* ======================================================== */}
         {/* MAIN BODY AREA                                           */}
@@ -293,9 +246,17 @@ function LoginFormContent() {
 
                 {/* Password with Eye Toggle */}
                 <div>
-                  <label className="block text-xs font-semibold text-slate-200 mb-1.5">
-                    Password
-                  </label>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="block text-xs font-semibold text-slate-200">
+                      Password
+                    </label>
+                    <Link
+                      href="/forgot-password"
+                      className="text-[11px] text-[#A3E635] hover:underline transition-colors"
+                    >
+                      Forgot password?
+                    </Link>
+                  </div>
                   <div className="relative flex items-center rounded-xl bg-[#141C18] border border-[#23332A] focus-within:border-[#126B42] focus-within:ring-1 focus-within:ring-[#126B42] transition-all">
                     <input
                       type={showPassword ? 'text' : 'password'}
@@ -684,9 +645,17 @@ function LoginFormContent() {
 
                 {/* Password with Eye Toggle */}
                 <div>
-                  <label className="block text-xs font-semibold text-slate-200 mb-1.5">
-                    Password
-                  </label>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="block text-xs font-semibold text-slate-200">
+                      Password
+                    </label>
+                    <Link
+                      href="/forgot-password"
+                      className="text-[11px] text-[#A3E635] hover:underline transition-colors"
+                    >
+                      Forgot password?
+                    </Link>
+                  </div>
                   <div className="relative flex items-center rounded-xl bg-[#141C18] border border-[#23332A] focus-within:border-[#126B42] focus-within:ring-1 focus-within:ring-[#126B42] transition-all">
                     <input
                       type={showPassword ? 'text' : 'password'}
