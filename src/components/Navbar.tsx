@@ -4,6 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
 import { LogOut, Calendar, PlusCircle } from 'lucide-react';
+import BookMyPlayLogo from './BookMyPlayLogo';
 
 interface NavbarProps {
   user?: {
@@ -36,13 +37,7 @@ export default function Navbar({ user }: NavbarProps) {
           href={user ? (user.role === 'OWNER' ? '/owner' : user.role === 'COACH' ? '/coach' : '/player') : '/'}
           className="flex items-center gap-2"
         >
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-600 text-white font-bold text-lg tracking-tight">
-            B
-          </div>
-          <div>
-            <span className="text-base font-bold text-slate-900 tracking-tight">BookMyPlay</span>
-            <span className="block text-[10px] text-slate-500 font-medium leading-none">Play. Connect. Learn.</span>
-          </div>
+          <BookMyPlayLogo size="sm" />
         </Link>
 
         {/* Right side items */}

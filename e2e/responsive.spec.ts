@@ -30,8 +30,12 @@ test.describe('Responsive Design & Viewport Ergonomics', () => {
       }
 
       // 2. Player Feed Page (using demo auto fill)
+      const exploreDemo = page.locator('button:has-text("Explore demo accounts")');
+      if (await exploreDemo.isVisible()) {
+        await exploreDemo.click();
+      }
       await page.click('button:has-text("Player: Rahul Sharma")');
-      await page.click('button:has-text("Sign In")');
+      await page.click('button:has-text("Log in"), button:has-text("Sign In")');
       await expect(page).toHaveURL(/\/player/);
 
       const playerScroll = await page.evaluate(() => {

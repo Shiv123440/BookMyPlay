@@ -20,7 +20,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className="min-h-screen bg-slate-50 text-slate-900 antialiased selection:bg-emerald-100 selection:text-emerald-900">
+      <body className="min-h-screen bg-slate-50 text-slate-900 antialiased font-sans selection:bg-emerald-100 selection:text-emerald-900">
         <div className="mx-auto max-w-md min-h-screen bg-white shadow-sm sm:max-w-2xl md:max-w-4xl lg:max-w-5xl">
           {children}
         </div>

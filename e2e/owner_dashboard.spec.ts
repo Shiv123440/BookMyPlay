@@ -16,11 +16,11 @@ test.describe('Turf Owner Dashboard & Booking Management Workflow', () => {
 
     // 1. Register Owner
     await ownerPage.goto('/login');
-    await ownerPage.click('button:has-text("Register")');
+    await ownerPage.click('button:has-text("Create account")');
     await ownerPage.click('button:has-text("Turf Owner")');
-    await ownerPage.fill('input[placeholder="e.g. Aman Sharma"]', 'Karan Turf Owner');
-    await ownerPage.fill('input[placeholder="9876543210"]', ownerPhone);
-    await ownerPage.fill('input[placeholder="••••••••"]', ownerPassword);
+    await ownerPage.fill('input[placeholder="Enter your full name"], input[placeholder="e.g. Aman Sharma"]', 'Karan Turf Owner');
+    await ownerPage.fill('input[placeholder="Enter mobile number"], input[placeholder="9876543210"]', ownerPhone);
+    await ownerPage.fill('input[placeholder="Create a password"], input[placeholder="••••••••"]', ownerPassword);
     await ownerPage.click('button:has-text("Complete Registration")');
     await expect(ownerPage).toHaveURL(/\/owner/);
 
@@ -51,11 +51,11 @@ test.describe('Turf Owner Dashboard & Booking Management Workflow', () => {
 
     // 3. Register Player
     await playerPage.goto('/login');
-    await playerPage.click('button:has-text("Register")');
+    await playerPage.click('button:has-text("Create account")');
     await playerPage.click('button:has-text("Player")');
-    await playerPage.fill('input[placeholder="e.g. Aman Sharma"]', 'Rohan Player');
-    await playerPage.fill('input[placeholder="9876543210"]', playerPhone);
-    await playerPage.fill('input[placeholder="••••••••"]', playerPassword);
+    await playerPage.fill('input[placeholder="Enter your full name"], input[placeholder="e.g. Aman Sharma"]', 'Rohan Player');
+    await playerPage.fill('input[placeholder="Enter mobile number"], input[placeholder="9876543210"]', playerPhone);
+    await playerPage.fill('input[placeholder="Create a password"], input[placeholder="••••••••"]', playerPassword);
     await playerPage.click('button:has-text("Complete Registration")');
     await expect(playerPage).toHaveURL(/\/player/);
 

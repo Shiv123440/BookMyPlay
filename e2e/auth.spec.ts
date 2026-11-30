@@ -9,16 +9,16 @@ test.describe('Authentication & Access Control', () => {
     await page.goto('/login');
     await expect(page).toHaveTitle(/BookMyPlay/);
 
-    // Switch to Register tab
-    await page.click('button:has-text("Register")');
+    // Switch to Register
+    await page.click('button:has-text("Create account")');
 
     // Select Turf Owner role
     await page.click('button:has-text("Turf Owner")');
 
     // Fill form
-    await page.fill('input[placeholder="e.g. Aman Sharma"]', 'Test Owner ' + rand);
-    await page.fill('input[placeholder="9876543210"]', ownerPhone);
-    await page.fill('input[placeholder="••••••••"]', ownerPassword);
+    await page.fill('input[placeholder="Enter your full name"], input[placeholder="e.g. Aman Sharma"]', 'Test Owner ' + rand);
+    await page.fill('input[placeholder="Enter mobile number"], input[placeholder="9876543210"]', ownerPhone);
+    await page.fill('input[placeholder="Create a password"], input[placeholder="••••••••"]', ownerPassword);
 
     // Submit
     await page.click('button:has-text("Complete Registration")');
@@ -35,11 +35,11 @@ test.describe('Authentication & Access Control', () => {
 
     // Register first
     await page.goto('/login');
-    await page.click('button:has-text("Register")');
+    await page.click('button:has-text("Create account")');
     await page.click('button:has-text("Turf Owner")');
-    await page.fill('input[placeholder="e.g. Aman Sharma"]', 'Persist Owner ' + rand);
-    await page.fill('input[placeholder="9876543210"]', ownerPhone);
-    await page.fill('input[placeholder="••••••••"]', ownerPassword);
+    await page.fill('input[placeholder="Enter your full name"], input[placeholder="e.g. Aman Sharma"]', 'Persist Owner ' + rand);
+    await page.fill('input[placeholder="Enter mobile number"], input[placeholder="9876543210"]', ownerPhone);
+    await page.fill('input[placeholder="Create a password"], input[placeholder="••••••••"]', ownerPassword);
     await page.click('button:has-text("Complete Registration")');
     await expect(page).toHaveURL(/\/owner/);
 
@@ -51,9 +51,9 @@ test.describe('Authentication & Access Control', () => {
 
   test('3. Login with incorrect credentials fails gracefully', async ({ page }) => {
     await page.goto('/login');
-    await page.fill('input[placeholder="9876543210"]', '9876500001');
-    await page.fill('input[placeholder="••••••••"]', 'WrongPassword999!');
-    await page.click('button:has-text("Sign In")');
+    await page.fill('input[placeholder="Enter mobile number"], input[placeholder="9876543210"]', '9876500001');
+    await page.fill('input[placeholder="Enter password"], input[placeholder="••••••••"]', 'WrongPassword999!');
+    await page.click('button:has-text("Log in"), button:has-text("Sign In")');
 
     // Expect error banner specifically
     const errorBanner = page.locator('.bg-rose-50');
@@ -64,13 +64,13 @@ test.describe('Authentication & Access Control', () => {
 
   test('4. Registration with duplicate phone number fails gracefully', async ({ page }) => {
     await page.goto('/login');
-    await page.click('button:has-text("Register")');
+    await page.click('button:has-text("Create account")');
     await page.click('button:has-text("Turf Owner")');
 
     // Pre-seeded owner phone
-    await page.fill('input[placeholder="e.g. Aman Sharma"]', 'Duplicate Owner');
-    await page.fill('input[placeholder="9876543210"]', '9876500001');
-    await page.fill('input[placeholder="••••••••"]', 'AnotherPass123!');
+    await page.fill('input[placeholder="Enter your full name"], input[placeholder="e.g. Aman Sharma"]', 'Duplicate Owner');
+    await page.fill('input[placeholder="Enter mobile number"], input[placeholder="9876543210"]', '9876500001');
+    await page.fill('input[placeholder="Create a password"], input[placeholder="••••••••"]', 'AnotherPass123!');
     await page.click('button:has-text("Complete Registration")');
 
     // Expect 409 conflict error message banner
@@ -86,11 +86,11 @@ test.describe('Authentication & Access Control', () => {
 
     // Register
     await page.goto('/login');
-    await page.click('button:has-text("Register")');
+    await page.click('button:has-text("Create account")');
     await page.click('button:has-text("Turf Owner")');
-    await page.fill('input[placeholder="e.g. Aman Sharma"]', 'Logout Owner ' + rand);
-    await page.fill('input[placeholder="9876543210"]', ownerPhone);
-    await page.fill('input[placeholder="••••••••"]', ownerPassword);
+    await page.fill('input[placeholder="Enter your full name"], input[placeholder="e.g. Aman Sharma"]', 'Logout Owner ' + rand);
+    await page.fill('input[placeholder="Enter mobile number"], input[placeholder="9876543210"]', ownerPhone);
+    await page.fill('input[placeholder="Create a password"], input[placeholder="••••••••"]', ownerPassword);
     await page.click('button:has-text("Complete Registration")');
     await expect(page).toHaveURL(/\/owner/);
 
@@ -122,12 +122,12 @@ test.describe('Authentication & Access Control', () => {
 
     // Register as Player
     await page.goto('/login');
-    await page.click('button:has-text("Register")');
+    await page.click('button:has-text("Create account")');
     await page.click('button:has-text("Player")');
 
-    await page.fill('input[placeholder="e.g. Aman Sharma"]', 'Isolation Player ' + rand);
-    await page.fill('input[placeholder="9876543210"]', playerPhone);
-    await page.fill('input[placeholder="••••••••"]', playerPassword);
+    await page.fill('input[placeholder="Enter your full name"], input[placeholder="e.g. Aman Sharma"]', 'Isolation Player ' + rand);
+    await page.fill('input[placeholder="Enter mobile number"], input[placeholder="9876543210"]', playerPhone);
+    await page.fill('input[placeholder="Create a password"], input[placeholder="••••••••"]', playerPassword);
     await page.click('button:has-text("Complete Registration")');
 
     await expect(page).toHaveURL(/\/player/);
