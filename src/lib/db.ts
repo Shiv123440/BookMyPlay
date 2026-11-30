@@ -3,12 +3,13 @@ import path from 'path';
 import fs from 'fs';
 import { runSeedIfNeeded } from './seed';
 
-const dataDir = path.join(process.cwd(), 'data');
+const isVercel = process.env.VERCEL === '1';
+const dataDir = isVercel ? '/tmp/data' : path.join(process.cwd(), 'data');
 if (!fs.existsSync(dataDir)) {
   fs.mkdirSync(dataDir, { recursive: true });
 }
 
-const uploadsDir = path.join(process.cwd(), 'public', 'uploads');
+const uploadsDir = isVercel ? '/tmp/uploads' : path.join(process.cwd(), 'public', 'uploads');
 if (!fs.existsSync(uploadsDir)) {
   fs.mkdirSync(uploadsDir, { recursive: true });
 }
