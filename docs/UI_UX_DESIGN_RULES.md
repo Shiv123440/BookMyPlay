@@ -87,7 +87,12 @@ Suggested timings: press 80–120 ms, hover 120–180 ms, dropdown 150–250 ms,
 
 This section is project-specific; ignore it for unrelated projects. Follow the approved MVP requirements and architecture documents.
 
-- Mobile-first, clean light surfaces, readable sans-serif and one restrained accent (green is proposed, not finalized).
+- Mobile-first, not mobile-only: root layout must span 100% viewport width (`min-h-[100dvh] w-full overflow-x-hidden`) with zero artificial white side margins on desktop.
+- Responsive breakpoints:
+  - Mobile (`< 768px`): edge-to-edge vertical flow, 20–24px horizontal padding, safe-area insets, natural keyboard scrolling.
+  - Tablet (`768px–1023px`): portrait vertical layout with centered readable form (`max-w-[440px]`), or split layout when space allows.
+  - Desktop (`1024px–1439px`) and Large Desktop (`1440px+`): full-viewport 50–58% / 42–50% split-screen on authentication (`AuthShell`), and `max-w-6xl` adaptive multi-column grids (`lg:grid-cols-3`) on dashboards.
+- Authentication visual identity: clean turf photography (`AuthHero`) free of text overlays, `#17221B` dark forest-green content surface, `#1D2B22` inputs (`#405047` borders), `#B6F45C` lime CTA (`#102B20` text), and official transparent horizontal `BrandLogo` above `"Your next game awaits."`.
 - First screen: login/register and Player, Turf / Equipment Owner, Coach role choices. Basic registration: name, phone, password. Do not imply phone or business ownership is verified without evidence.
 - Player top navigation: Rent Equipment, Book Court, Assemble Players, inspired by familiar consumer service navigation. Book Court is the functional priority; other services remain clearly labeled placeholders.
 - Turf cards: actual photo, name, location, sport, hourly INR rate and clear details action. No fabricated ratings or availability. Keep photo cropping natural.

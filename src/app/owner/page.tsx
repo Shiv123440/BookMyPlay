@@ -65,7 +65,7 @@ export default async function OwnerDashboardPage() {
     <div className="min-h-screen pb-16">
       <Navbar user={user} />
 
-      <main className="p-4 sm:p-6 space-y-6">
+      <main className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-6">
         {/* Welcome Banner */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
           <div>

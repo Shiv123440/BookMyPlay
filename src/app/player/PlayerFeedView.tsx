@@ -35,7 +35,7 @@ export default function PlayerFeedView({
   });
 
   return (
-    <main className="p-4 sm:p-6 space-y-5">
+    <main className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-5">
       {/* 3-Pillar Service Selector (Swiggy inspired) */}
       <PlayerServiceSelector activeTab={activeTab} onTabChange={(tab) => setActiveTab(tab)} />
 
@@ -117,7 +117,7 @@ export default function PlayerFeedView({
               </button>
             </div>
           ) : (
-            <div className="grid gap-3.5 sm:grid-cols-2">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {filteredTurfs.map((turf) => (
                 <Link
                   key={turf.id}

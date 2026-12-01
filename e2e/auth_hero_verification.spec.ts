@@ -114,13 +114,17 @@ test.describe('AuthHero Component & Authentication Pages Visual Verification', (
     await page.screenshot({ path: path.join(__dirname, '../public/screenshots/auth_forgot_password.png') });
   });
 
-  test('5. Verify Mobile & Desktop Viewports (360x800, 390x844, 412x915, 430x932, 1440x900)', async ({ page }) => {
+  test('5. Verify All 9 Responsive Viewports (360x800 to 1920x1080)', async ({ page }) => {
     const viewports = [
-      { name: 'mobile_360', width: 360, height: 800, isMobile: true },
-      { name: 'mobile_390', width: 390, height: 844, isMobile: true },
-      { name: 'mobile_412', width: 412, height: 915, isMobile: true },
-      { name: 'mobile_430', width: 430, height: 932, isMobile: true },
-      { name: 'desktop_1440', width: 1440, height: 900, isMobile: false },
+      { name: 'mobile_360', width: 360, height: 800, mode: 'mobile' },
+      { name: 'mobile_390', width: 390, height: 844, mode: 'mobile' },
+      { name: 'mobile_430', width: 430, height: 932, mode: 'mobile' },
+      { name: 'tablet_768', width: 768, height: 1024, mode: 'tablet' },
+      { name: 'desktop_1024', width: 1024, height: 768, mode: 'desktop' },
+      { name: 'desktop_1280', width: 1280, height: 720, mode: 'desktop' },
+      { name: 'desktop_1366', width: 1366, height: 768, mode: 'desktop' },
+      { name: 'desktop_1440', width: 1440, height: 900, mode: 'desktop' },
+      { name: 'desktop_1920', width: 1920, height: 1080, mode: 'desktop' },
     ];
 
     for (const vp of viewports) {
@@ -133,14 +137,23 @@ test.describe('AuthHero Component & Authentication Pages Visual Verification', (
       });
       expect(hasOverflow).toBe(false);
 
-      // On mobile viewports, hero should start right at top (~25-30% height)
       const heroBox = await page.getByTestId('auth-hero').boundingBox();
+      const contentBox = await page.getByTestId('auth-content').boundingBox();
       expect(heroBox).not.toBeNull();
-      if (vp.isMobile && heroBox) {
+      expect(contentBox).not.toBeNull();
+
+      if (vp.mode === 'mobile' && heroBox) {
         expect(heroBox.y).toBeLessThanOrEqual(4);
         expect(heroBox.width).toBe(vp.width);
         expect(heroBox.height).toBeGreaterThanOrEqual(190);
         expect(heroBox.height).toBeLessThanOrEqual(vp.height * 0.32);
+      }
+
+      if (vp.mode === 'desktop' && heroBox && contentBox) {
+        // Full-bleed split screen: zero white side margins
+        expect(heroBox.x).toBe(0);
+        expect(heroBox.width).toBeGreaterThanOrEqual(vp.width * 0.48);
+        expect(heroBox.width + contentBox.width).toBeGreaterThanOrEqual(vp.width - 2);
       }
 
       // Check submit button >= 48px
