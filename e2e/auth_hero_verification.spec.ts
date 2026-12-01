@@ -2,13 +2,15 @@ import { test, expect } from '@playwright/test';
 import * as path from 'path';
 
 test.describe('AuthHero Component & Authentication Pages Visual Verification', () => {
-  test('1. Verify Hero Banner on Login Page', async ({ page }) => {
+  test('1. Verify Clean Turf Hero & Relocated Branding on Login Page', async ({ page }) => {
     await page.goto('/login');
     await expect(page).toHaveTitle(/BookMyPlay/);
 
-    // Hero banner verification
+    // Hero banner verification: clean photo with ZERO text overlay
     const hero = page.getByTestId('auth-hero');
     await expect(hero).toBeVisible();
+    const heroText = (await hero.innerText()).trim();
+    expect(heroText).toBe('');
 
     // Verify background image is auth-turf.webp and loaded
     const heroImage = hero.locator('img[src*="auth-turf.webp"]');
@@ -16,10 +18,11 @@ test.describe('AuthHero Component & Authentication Pages Visual Verification', (
     const naturalWidth = await heroImage.evaluate((img: HTMLImageElement) => img.naturalWidth);
     expect(naturalWidth).toBeGreaterThan(0);
 
-    // Verify branding text at bottom-left
-    await expect(hero.getByText('BookMyPlay', { exact: true })).toBeVisible();
-    await expect(hero.locator('text=Your next game awaits.')).toBeVisible();
-    await expect(hero.locator('text=Play. Connect. Learn. Earn.')).toBeVisible();
+    // Verify branding text is inside dark content section above Welcome back
+    const content = page.getByTestId('auth-content');
+    await expect(content.getByText('BookMyPlay', { exact: true })).toBeVisible();
+    await expect(content.locator('text=Your next game awaits.')).toBeVisible();
+    await expect(content.locator('text=Play. Connect. Learn. Earn.')).toBeVisible();
 
     // Verify Login form elements
     await expect(page.locator('text=Welcome back')).toBeVisible();
@@ -31,14 +34,17 @@ test.describe('AuthHero Component & Authentication Pages Visual Verification', (
     await page.screenshot({ path: path.join(__dirname, '../public/screenshots/auth_login.png') });
   });
 
-  test('2. Verify Hero Banner on Role Selection (Create Account Step 1)', async ({ page }) => {
+  test('2. Verify Clean Turf Hero & Branding on Role Selection (Create Account Step 1)', async ({ page }) => {
     await page.goto('/login?mode=register');
 
     const hero = page.getByTestId('auth-hero');
     await expect(hero).toBeVisible();
+    expect((await hero.innerText()).trim()).toBe('');
     await expect(hero.locator('img[src*="auth-turf.webp"]')).toBeVisible();
-    await expect(hero.getByText('BookMyPlay', { exact: true })).toBeVisible();
-    await expect(hero.locator('text=Your next game awaits.')).toBeVisible();
+
+    const content = page.getByTestId('auth-content');
+    await expect(content.getByText('BookMyPlay', { exact: true })).toBeVisible();
+    await expect(content.locator('text=Your next game awaits.')).toBeVisible();
 
     // Verify Step 1 items
     await expect(page.locator('text=Step 1 of 2')).toBeVisible();
@@ -51,7 +57,7 @@ test.describe('AuthHero Component & Authentication Pages Visual Verification', (
     await page.screenshot({ path: path.join(__dirname, '../public/screenshots/auth_register_step1.png') });
   });
 
-  test('3. Verify Hero Banner on Registration Step 2 (Player & Turf Owner)', async ({ page }) => {
+  test('3. Verify Clean Turf Hero & Branding on Registration Step 2 (Player & Turf Owner)', async ({ page }) => {
     await page.goto('/login?mode=register');
 
     // Select Turf / Equipment Owner
@@ -59,8 +65,11 @@ test.describe('AuthHero Component & Authentication Pages Visual Verification', (
 
     const hero = page.getByTestId('auth-hero');
     await expect(hero).toBeVisible();
+    expect((await hero.innerText()).trim()).toBe('');
     await expect(hero.locator('img[src*="auth-turf.webp"]')).toBeVisible();
-    await expect(hero.getByText('BookMyPlay', { exact: true })).toBeVisible();
+
+    const content = page.getByTestId('auth-content');
+    await expect(content.getByText('BookMyPlay', { exact: true })).toBeVisible();
 
     // Verify Step 2 items
     await expect(page.locator('text=Step 2 of 2')).toBeVisible();
@@ -81,14 +90,17 @@ test.describe('AuthHero Component & Authentication Pages Visual Verification', (
     await page.screenshot({ path: path.join(__dirname, '../public/screenshots/auth_register_step2_player.png') });
   });
 
-  test('4. Verify Hero Banner on Forgot Password Page', async ({ page }) => {
+  test('4. Verify Clean Turf Hero & Branding on Forgot Password Page', async ({ page }) => {
     await page.goto('/forgot-password');
 
     const hero = page.getByTestId('auth-hero');
     await expect(hero).toBeVisible();
+    expect((await hero.innerText()).trim()).toBe('');
     await expect(hero.locator('img[src*="auth-turf.webp"]')).toBeVisible();
-    await expect(hero.getByText('BookMyPlay', { exact: true })).toBeVisible();
-    await expect(hero.locator('text=Your next game awaits.')).toBeVisible();
+
+    const content = page.getByTestId('auth-content');
+    await expect(content.getByText('BookMyPlay', { exact: true })).toBeVisible();
+    await expect(content.locator('text=Your next game awaits.')).toBeVisible();
 
     // Form items
     await expect(page.locator('text=Reset your password')).toBeVisible();
@@ -118,12 +130,14 @@ test.describe('AuthHero Component & Authentication Pages Visual Verification', (
       });
       expect(hasOverflow).toBe(false);
 
-      // On mobile viewports, hero should start right at top (no excessive top whitespace)
+      // On mobile viewports, hero should start right at top (~25-30% height)
       const heroBox = await page.getByTestId('auth-hero').boundingBox();
       expect(heroBox).not.toBeNull();
       if (vp.isMobile && heroBox) {
         expect(heroBox.y).toBeLessThanOrEqual(4);
         expect(heroBox.width).toBe(vp.width);
+        expect(heroBox.height).toBeGreaterThanOrEqual(190);
+        expect(heroBox.height).toBeLessThanOrEqual(vp.height * 0.32);
       }
 
       // Check submit button >= 48px

@@ -2,24 +2,16 @@ import React from 'react';
 import Image from 'next/image';
 
 interface AuthHeroProps {
-  title?: string;
-  subtitle?: string;
-  badge?: string;
   className?: string;
 }
 
-export default function AuthHero({
-  title = 'Your next game awaits.',
-  subtitle = 'Play. Connect. Learn. Earn.',
-  badge = 'BookMyPlay',
-  className = '',
-}: AuthHeroProps) {
+export default function AuthHero({ className = '' }: AuthHeroProps) {
   return (
     <div
       data-testid="auth-hero"
-      className={`relative w-full h-[215px] sm:h-[235px] md:h-full md:min-h-[560px] overflow-hidden bg-[#101813] select-none ${className}`}
+      className={`relative w-full h-[27vh] h-[27dvh] min-h-[195px] max-h-[260px] md:h-full md:min-h-[560px] md:max-h-none overflow-hidden bg-[#17221B] select-none ${className}`}
     >
-      {/* Bright, High-Quality Night Football Turf Photography */}
+      {/* Clean, Bright Night Football Turf Photography — Zero Text Overlays */}
       <Image
         src="/images/auth-turf.webp"
         alt="Football turf with stadium floodlights at night"
@@ -29,28 +21,23 @@ export default function AuthHero({
         className="object-cover object-center brightness-105 contrast-105"
       />
 
-      {/* Controlled dark overlay: keeps top floodlights/turf bright while blending bottom seamlessly into #101813 */}
+      {/* Seamless transition from turf photograph into #17221B content section */}
       <div
-        className="absolute inset-0"
+        aria-hidden="true"
+        className="absolute inset-0 md:hidden"
         style={{
           background:
-            'linear-gradient(180deg, rgba(16, 24, 19, 0.08) 0%, rgba(16, 24, 19, 0.25) 45%, rgba(16, 24, 19, 0.88) 85%, #101813 100%)',
+            'linear-gradient(180deg, rgba(16, 24, 19, 0.05) 0%, rgba(16, 24, 19, 0.12) 55%, rgba(23, 34, 27, 0.78) 85%, #17221B 100%)',
         }}
       />
-
-      {/* Branding text positioned towards the bottom-left of the hero banner */}
-      <div className="absolute bottom-0 left-0 right-0 px-6 pb-5 md:p-7 z-10 flex flex-col justify-end text-left">
-        <span className="text-xs font-bold text-[#B6F45C] tracking-wide inline-flex items-center gap-1.5 select-none">
-          {badge}
-        </span>
-        <h1 className="text-xl sm:text-2xl font-bold text-[#F5F8F5] tracking-tight mt-1 leading-snug">
-          <span className="sr-only">BookMyPlay — </span>
-          {title}
-        </h1>
-        <p className="text-xs sm:text-[13px] text-[#A9B9AD] mt-0.5 font-medium leading-relaxed">
-          {subtitle}
-        </p>
-      </div>
+      <div
+        aria-hidden="true"
+        className="hidden md:block absolute inset-0"
+        style={{
+          background:
+            'linear-gradient(90deg, rgba(16, 24, 19, 0.05) 0%, rgba(16, 24, 19, 0.15) 70%, rgba(23, 34, 27, 0.65) 100%)',
+        }}
+      />
     </div>
   );
 }
