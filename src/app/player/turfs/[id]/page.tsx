@@ -14,20 +14,22 @@ export default async function TurfDetailsPage({ params }: { params: { id: string
   }
 
   // Fetch Turf with images
-  const turf = db.prepare(`
-    SELECT t.*, u.full_name as owner_name, u.phone as owner_phone
-    FROM turfs t
-    JOIN users u ON t.owner_id = u.id
-    WHERE t.id = ? AND t.is_active = 1
-  `).get(params.id) as any;
+  const turf = await db.get<any>(
+    `SELECT t.*, u.full_name as owner_name, u.phone as owner_phone
+     FROM turfs t
+     JOIN users u ON t.owner_id = u.id
+     WHERE t.id = ? AND t.is_active = 1`,
+    params.id
+  );
 
   if (!turf) {
     redirect('/player');
   }
 
-  const images = db.prepare(`
-    SELECT image_url, is_cover FROM turf_images WHERE turf_id = ? ORDER BY is_cover DESC, display_order ASC
-  `).all(params.id) as any[];
+  const images = await db.all<any>(
+    `SELECT image_url, is_cover FROM turf_images WHERE turf_id = ? ORDER BY is_cover DESC, display_order ASC`,
+    params.id
+  );
 
   let sportsList: string[] = [];
   let amenitiesList: string[] = [];

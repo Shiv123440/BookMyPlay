@@ -34,7 +34,7 @@ export async function GET(req: NextRequest) {
 
     query += ` ORDER BY t.created_at DESC`;
 
-    const turfs = db.prepare(query).all(...params) as any[];
+    const turfs = await db.all<any>(query, ...params);
 
     // Parse JSON fields
     const parsed = turfs
@@ -130,15 +130,14 @@ export async function POST(req: NextRequest) {
     const turfId = 'trf_' + crypto.randomBytes(8).toString('hex');
     const now = new Date().toISOString();
 
-    const insertTurfTx = db.transaction(() => {
-      db.prepare(`
-        INSERT INTO turfs (
+    await db.transaction(async (tx) => {
+      await tx.run(
+        `INSERT INTO turfs (
           id, owner_id, name, description, address, city, sports, 
           hourly_rate_inr, opening_time, closing_time, slot_duration_minutes, 
           amenities, turf_size, is_active, created_at, updated_at
         )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-      `).run(
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         turfId,
         user.id,
         name.trim(),
@@ -157,25 +156,19 @@ export async function POST(req: NextRequest) {
         now
       );
 
-      // Insert images
-      const insertImg = db.prepare(`
-        INSERT INTO turf_images (id, turf_id, image_url, is_cover, display_order, created_at)
-        VALUES (?, ?, ?, ?, ?, ?)
-      `);
-
-      images.forEach((imgUrl: string, idx: number) => {
-        insertImg.run(
+      for (let idx = 0; idx < images.length; idx++) {
+        await tx.run(
+          `INSERT INTO turf_images (id, turf_id, image_url, is_cover, display_order, created_at)
+           VALUES (?, ?, ?, ?, ?, ?)`,
           'img_' + crypto.randomBytes(8).toString('hex'),
           turfId,
-          imgUrl,
+          images[idx],
           idx === 0 ? 1 : 0,
           idx,
           now
         );
-      });
+      }
     });
-
-    insertTurfTx();
 
     return NextResponse.json({
       success: true,

@@ -74,8 +74,11 @@ export async function getSessionUser(): Promise<SessionUser | null> {
     const decoded = Buffer.from(encoded, 'base64url').toString('utf-8');
     const data = JSON.parse(decoded);
 
-    // Verify user exists in database
-    const user = db.prepare('SELECT id, phone, role, full_name, primary_sport FROM users WHERE id = ?').get(data.id) as any;
+    // Verify user exists in shared PostgreSQL database
+    const user = await db.get<any>(
+      'SELECT id, phone, role, full_name, primary_sport FROM users WHERE id = ?',
+      data.id
+    );
     if (user) {
       return {
         id: user.id,
@@ -83,32 +86,6 @@ export async function getSessionUser(): Promise<SessionUser | null> {
         role: user.role,
         fullName: user.full_name,
         primarySport: user.primary_sport,
-      };
-    }
-
-    // On Vercel serverless, /tmp SQLite is isolated per function instance.
-    // Since the HMAC signature is verified, lazily sync the user into this instance's /tmp DB.
-    if (process.env.VERCEL === '1' && data.id && data.phone && data.role && data.fullName) {
-      const placeholderHash = bcrypt.hashSync(crypto.randomBytes(16).toString('hex'), 4);
-      db.prepare(`
-        INSERT OR IGNORE INTO users (id, phone, password_hash, role, full_name, primary_sport, created_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?)
-      `).run(
-        data.id,
-        data.phone,
-        placeholderHash,
-        data.role,
-        data.fullName,
-        data.primarySport || null,
-        new Date(data.createdAt || Date.now()).toISOString()
-      );
-
-      return {
-        id: data.id,
-        phone: data.phone,
-        role: data.role,
-        fullName: data.fullName,
-        primarySport: data.primarySport || null,
       };
     }
 

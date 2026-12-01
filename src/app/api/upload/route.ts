@@ -38,6 +38,17 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const bytes = await file.arrayBuffer();
+    const buffer = Buffer.from(bytes);
+
+    if (process.env.VERCEL === '1') {
+      const base64 = buffer.toString('base64');
+      return NextResponse.json({
+        success: true,
+        url: `data:${file.type};base64,${base64}`,
+      });
+    }
+
     const ext = file.type === 'image/png' ? '.png' : file.type === 'image/webp' ? '.webp' : '.jpg';
     const filename = `turf_${crypto.randomBytes(12).toString('hex')}${ext}`;
 
@@ -47,8 +58,7 @@ export async function POST(req: NextRequest) {
     }
 
     const filePath = path.join(uploadsDir, filename);
-    const bytes = await file.arrayBuffer();
-    fs.writeFileSync(filePath, Buffer.from(bytes));
+    fs.writeFileSync(filePath, buffer);
 
     return NextResponse.json({
       success: true,

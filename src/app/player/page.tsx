@@ -17,14 +17,14 @@ export default async function PlayerDashboardPage({
   }
 
   // Fetch active turfs with images
-  const turfs = db.prepare(`
-    SELECT t.*, 
+  const turfs = await db.all<any>(
+    `SELECT t.*, 
       (SELECT image_url FROM turf_images WHERE turf_id = t.id AND is_cover = 1 LIMIT 1) as cover_image,
       (SELECT image_url FROM turf_images WHERE turf_id = t.id LIMIT 1) as fallback_image
-    FROM turfs t
-    WHERE t.is_active = 1
-    ORDER BY t.created_at DESC
-  `).all() as any[];
+     FROM turfs t
+     WHERE t.is_active = 1
+     ORDER BY t.created_at DESC`
+  );
 
   const parsedTurfs = turfs.map((t) => {
     let sportsList: string[] = [];

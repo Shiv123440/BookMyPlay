@@ -15,7 +15,7 @@ export async function POST(req: NextRequest) {
     }
 
     const cleanPhone = phone.toString().replace(/\D/g, '').slice(-10);
-    const user = db.prepare('SELECT * FROM users WHERE phone = ?').get(cleanPhone) as any;
+    const user = await db.get<any>('SELECT * FROM users WHERE phone = ?', cleanPhone);
 
     if (!user) {
       return NextResponse.json(

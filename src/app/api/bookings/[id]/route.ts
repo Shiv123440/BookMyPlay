@@ -12,12 +12,13 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
     const body = await req.json();
     const { action, rejectionReason } = body;
 
-    const booking = db.prepare(`
-      SELECT b.*, t.owner_id, t.name as turf_name 
-      FROM bookings b
-      JOIN turfs t ON b.turf_id = t.id
-      WHERE b.id = ?
-    `).get(params.id) as any;
+    const booking = await db.get<any>(
+      `SELECT b.*, t.owner_id, t.name as turf_name 
+       FROM bookings b
+       JOIN turfs t ON b.turf_id = t.id
+       WHERE b.id = ?`,
+      params.id
+    );
 
     if (!booking) {
       return NextResponse.json({ success: false, error: 'Booking not found.' }, { status: 404 });
@@ -32,43 +33,49 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
       const now = new Date().toISOString();
 
       if (action === 'ACCEPT') {
-        // Atomic transaction to accept and resolve conflicts
-        const acceptTx = db.transaction(() => {
-          // Double-check if another booking was already accepted for this slot
-          const existingAccepted = db.prepare(`
-            SELECT id FROM bookings 
-            WHERE turf_id = ? AND booking_date = ? AND start_time = ? AND status = 'ACCEPTED' AND id != ?
-          `).get(booking.turf_id, booking.booking_date, booking.start_time, booking.id);
-
-          if (existingAccepted) {
-            throw new Error('SLOT_ALREADY_CONFIRMED');
-          }
-
-          // 1. Accept target booking
-          db.prepare(`
-            UPDATE bookings 
-            SET status = 'ACCEPTED', updated_at = ? 
-            WHERE id = ?
-          `).run(now, booking.id);
-
-          // 2. Reject all other competing pending bookings for this exact slot
-          db.prepare(`
-            UPDATE bookings 
-            SET status = 'REJECTED', 
-                rejection_reason = 'Slot booked by another player', 
-                updated_at = ? 
-            WHERE turf_id = ? 
-              AND booking_date = ? 
-              AND start_time = ? 
-              AND id != ? 
-              AND status = 'PENDING'
-          `).run(now, booking.turf_id, booking.booking_date, booking.start_time, booking.id);
-        });
-
         try {
-          acceptTx();
+          await db.transaction(async (tx) => {
+            // Double-check if another booking was already accepted for this slot
+            const existingAccepted = await tx.get(
+              `SELECT id FROM bookings 
+               WHERE turf_id = ? AND booking_date = ? AND start_time = ? AND status = 'ACCEPTED' AND id != ?`,
+              booking.turf_id,
+              booking.booking_date,
+              booking.start_time,
+              booking.id
+            );
+
+            if (existingAccepted) {
+              throw new Error('SLOT_ALREADY_CONFIRMED');
+            }
+
+            // 1. Accept target booking
+            await tx.run(
+              `UPDATE bookings SET status = 'ACCEPTED', updated_at = ? WHERE id = ?`,
+              now,
+              booking.id
+            );
+
+            // 2. Reject all other competing pending bookings for this exact slot
+            await tx.run(
+              `UPDATE bookings 
+               SET status = 'REJECTED', 
+                   rejection_reason = 'Slot booked by another player', 
+                   updated_at = ? 
+               WHERE turf_id = ? 
+                 AND booking_date = ? 
+                 AND start_time = ? 
+                 AND id != ? 
+                 AND status = 'PENDING'`,
+              now,
+              booking.turf_id,
+              booking.booking_date,
+              booking.start_time,
+              booking.id
+            );
+          });
         } catch (txErr: any) {
-          if (txErr.message === 'SLOT_ALREADY_CONFIRMED' || txErr.code?.includes('UNIQUE')) {
+          if (txErr.message === 'SLOT_ALREADY_CONFIRMED' || txErr.code === '23505' || txErr.code?.includes('UNIQUE')) {
             return NextResponse.json(
               { success: false, error: 'Another reservation for this slot was already accepted.' },
               { status: 409 }
@@ -82,13 +89,12 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
           message: 'Booking accepted! Slot is now confirmed and locked.',
         });
       } else if (action === 'REJECT') {
-        db.prepare(`
-          UPDATE bookings 
-          SET status = 'REJECTED', 
-              rejection_reason = ?, 
-              updated_at = ? 
-          WHERE id = ?
-        `).run(rejectionReason?.trim() || 'Declined by facility owner', now, booking.id);
+        await db.run(
+          `UPDATE bookings SET status = 'REJECTED', rejection_reason = ?, updated_at = ? WHERE id = ?`,
+          rejectionReason?.trim() || 'Declined by facility owner',
+          now,
+          booking.id
+        );
 
         return NextResponse.json({
           success: true,
@@ -108,11 +114,11 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
           return NextResponse.json({ success: false, error: 'Only pending requests can be cancelled.' }, { status: 400 });
         }
 
-        db.prepare(`
-          UPDATE bookings 
-          SET status = 'CANCELLED', updated_at = ? 
-          WHERE id = ?
-        `).run(new Date().toISOString(), booking.id);
+        await db.run(
+          `UPDATE bookings SET status = 'CANCELLED', updated_at = ? WHERE id = ?`,
+          new Date().toISOString(),
+          booking.id
+        );
 
         return NextResponse.json({ success: true, message: 'Booking request cancelled.' });
       }

@@ -40,7 +40,7 @@ export async function POST(req: NextRequest) {
     }
 
     // Check existing phone
-    const existing = db.prepare('SELECT id FROM users WHERE phone = ?').get(cleanPhone);
+    const existing = await db.get('SELECT id FROM users WHERE phone = ?', cleanPhone);
     if (existing) {
       return NextResponse.json(
         { success: false, error: 'An account with this phone number already exists. Please log in.' },
@@ -52,10 +52,17 @@ export async function POST(req: NextRequest) {
     const passwordHash = await hashPassword(password);
     const now = new Date().toISOString();
 
-    db.prepare(`
-      INSERT INTO users (id, phone, password_hash, role, full_name, primary_sport, created_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?)
-    `).run(userId, cleanPhone, passwordHash, role, fullName.trim(), primarySport?.trim() || null, now);
+    await db.run(
+      `INSERT INTO users (id, phone, password_hash, role, full_name, primary_sport, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      userId,
+      cleanPhone,
+      passwordHash,
+      role,
+      fullName.trim(),
+      primarySport?.trim() || null,
+      now
+    );
 
     const sessionUser = {
       id: userId,

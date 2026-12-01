@@ -15,41 +15,51 @@ export default async function OwnerDashboardPage() {
   }
 
   // Fetch Owner's Turfs
-  const turfs = db.prepare(`
-    SELECT t.*, 
+  const turfs = await db.all<any>(
+    `SELECT t.*, 
       (SELECT image_url FROM turf_images WHERE turf_id = t.id AND is_cover = 1 LIMIT 1) as cover_image,
       (SELECT image_url FROM turf_images WHERE turf_id = t.id LIMIT 1) as fallback_image
-    FROM turfs t
-    WHERE t.owner_id = ?
-    ORDER BY t.created_at DESC
-  `).all(user.id) as any[];
+     FROM turfs t
+     WHERE t.owner_id = ?
+     ORDER BY t.created_at DESC`,
+    user.id
+  );
 
   // Fetch Pending Requests Count
-  const pendingCount = (db.prepare(`
-    SELECT COUNT(*) as count 
-    FROM bookings b
-    JOIN turfs t ON b.turf_id = t.id
-    WHERE t.owner_id = ? AND b.status = 'PENDING'
-  `).get(user.id) as any)?.count || 0;
+  const pendingCount =
+    (
+      await db.get<{ count: number }>(
+        `SELECT COUNT(*)::int as count 
+         FROM bookings b
+         JOIN turfs t ON b.turf_id = t.id
+         WHERE t.owner_id = ? AND b.status = 'PENDING'`,
+        user.id
+      )
+    )?.count || 0;
 
   // Fetch Confirmed / Accepted Count
-  const acceptedCount = (db.prepare(`
-    SELECT COUNT(*) as count 
-    FROM bookings b
-    JOIN turfs t ON b.turf_id = t.id
-    WHERE t.owner_id = ? AND b.status = 'ACCEPTED'
-  `).get(user.id) as any)?.count || 0;
+  const acceptedCount =
+    (
+      await db.get<{ count: number }>(
+        `SELECT COUNT(*)::int as count 
+         FROM bookings b
+         JOIN turfs t ON b.turf_id = t.id
+         WHERE t.owner_id = ? AND b.status = 'ACCEPTED'`,
+        user.id
+      )
+    )?.count || 0;
 
   // Fetch Recent Pending Requests
-  const recentRequests = db.prepare(`
-    SELECT b.*, t.name as turf_name, u.full_name as player_name, u.phone as player_phone
-    FROM bookings b
-    JOIN turfs t ON b.turf_id = t.id
-    JOIN users u ON b.player_id = u.id
-    WHERE t.owner_id = ? AND b.status = 'PENDING'
-    ORDER BY b.created_at DESC
-    LIMIT 5
-  `).all(user.id) as any[];
+  const recentRequests = await db.all<any>(
+    `SELECT b.*, t.name as turf_name, u.full_name as player_name, u.phone as player_phone
+     FROM bookings b
+     JOIN turfs t ON b.turf_id = t.id
+     JOIN users u ON b.player_id = u.id
+     WHERE t.owner_id = ? AND b.status = 'PENDING'
+     ORDER BY b.created_at DESC
+     LIMIT 5`,
+    user.id
+  );
 
   return (
     <div className="min-h-screen pb-16">

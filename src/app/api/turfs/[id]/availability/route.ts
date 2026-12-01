@@ -10,7 +10,7 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
       return NextResponse.json({ success: false, error: 'Target date (YYYY-MM-DD) is required.' }, { status: 400 });
     }
 
-    const turf = db.prepare('SELECT opening_time, closing_time FROM turfs WHERE id = ?').get(params.id) as any;
+    const turf = await db.get<any>('SELECT opening_time, closing_time FROM turfs WHERE id = ?', params.id);
     if (!turf) {
       return NextResponse.json({ success: false, error: 'Turf not found.' }, { status: 404 });
     }
@@ -20,18 +20,22 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
     const endHour = parseInt(turf.closing_time.split(':')[0], 10);
 
     // Fetch accepted bookings for this date
-    const acceptedBookings = db.prepare(`
-      SELECT start_time, end_time FROM bookings 
-      WHERE turf_id = ? AND booking_date = ? AND status = 'ACCEPTED'
-    `).all(params.id, date) as any[];
+    const acceptedBookings = await db.all<any>(
+      `SELECT start_time, end_time FROM bookings 
+       WHERE turf_id = ? AND booking_date = ? AND status = 'ACCEPTED'`,
+      params.id,
+      date
+    );
 
     const acceptedStarts = new Set(acceptedBookings.map((b) => b.start_time));
 
     // Fetch manual owner blocks
-    const blocks = db.prepare(`
-      SELECT start_time, end_time, reason FROM turf_availability_blocks
-      WHERE turf_id = ? AND block_date = ?
-    `).all(params.id, date) as any[];
+    const blocks = await db.all<any>(
+      `SELECT start_time, end_time, reason FROM turf_availability_blocks
+       WHERE turf_id = ? AND block_date = ?`,
+      params.id,
+      date
+    );
 
     const blockedStarts = new Map(blocks.map((b) => [b.start_time, b.reason || 'Maintenance']));
 

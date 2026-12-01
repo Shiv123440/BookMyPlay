@@ -18,14 +18,15 @@ export default async function PlayerBookingsPage({
     redirect('/login');
   }
 
-  const bookings = db.prepare(`
-    SELECT b.*, t.name as turf_name, t.address as turf_address, t.city as turf_city,
+  const bookings = await db.all<any>(
+    `SELECT b.*, t.name as turf_name, t.address as turf_address, t.city as turf_city,
       (SELECT image_url FROM turf_images WHERE turf_id = t.id AND is_cover = 1 LIMIT 1) as cover_image
-    FROM bookings b
-    JOIN turfs t ON b.turf_id = t.id
-    WHERE b.player_id = ?
-    ORDER BY b.created_at DESC
-  `).all(user.id) as any[];
+     FROM bookings b
+     JOIN turfs t ON b.turf_id = t.id
+     WHERE b.player_id = ?
+     ORDER BY b.created_at DESC`,
+    user.id
+  );
 
   return (
     <div className="min-h-screen pb-20">

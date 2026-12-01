@@ -41,7 +41,7 @@ export default async function OwnerRequestsPage({
 
   query += ` ORDER BY b.created_at DESC`;
 
-  const requests = db.prepare(query).all(...params) as any[];
+  const requests = await db.all<any>(query, ...params);
 
   return (
     <div className="min-h-screen pb-20">

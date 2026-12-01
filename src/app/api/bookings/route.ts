@@ -29,7 +29,7 @@ export async function GET(req: NextRequest) {
       }
       query += ` ORDER BY b.created_at DESC`;
 
-      const bookings = db.prepare(query).all(...params) as any[];
+      const bookings = await db.all<any>(query, ...params);
       return NextResponse.json({
         success: true,
         bookings: bookings.map((b) => ({
@@ -66,7 +66,7 @@ export async function GET(req: NextRequest) {
       }
       query += ` ORDER BY b.created_at DESC`;
 
-      const bookings = db.prepare(query).all(...params) as any[];
+      const bookings = await db.all<any>(query, ...params);
       return NextResponse.json({
         success: true,
         bookings: bookings.map((b) => ({
@@ -122,7 +122,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const turf = db.prepare('SELECT id, hourly_rate_inr, is_active FROM turfs WHERE id = ?').get(turfId) as any;
+    const turf = await db.get<any>('SELECT id, hourly_rate_inr, is_active FROM turfs WHERE id = ?', turfId);
     if (!turf || !turf.is_active) {
       return NextResponse.json(
         { success: false, error: 'This facility is currently inactive or not found.' },
@@ -131,10 +131,12 @@ export async function POST(req: NextRequest) {
     }
 
     // Check if slot is already confirmed
-    const conflictAccepted = db.prepare(`
-      SELECT id FROM bookings 
-      WHERE turf_id = ? AND booking_date = ? AND start_time = ? AND status = 'ACCEPTED'
-    `).get(turfId, bookingDate, startTime);
+    const conflictAccepted = await db.get(
+      `SELECT id FROM bookings WHERE turf_id = ? AND booking_date = ? AND start_time = ? AND status = 'ACCEPTED'`,
+      turfId,
+      bookingDate,
+      startTime
+    );
 
     if (conflictAccepted) {
       return NextResponse.json(
@@ -144,10 +146,12 @@ export async function POST(req: NextRequest) {
     }
 
     // Check if slot is blocked by owner
-    const conflictBlocked = db.prepare(`
-      SELECT id FROM turf_availability_blocks 
-      WHERE turf_id = ? AND block_date = ? AND start_time = ?
-    `).get(turfId, bookingDate, startTime);
+    const conflictBlocked = await db.get(
+      `SELECT id FROM turf_availability_blocks WHERE turf_id = ? AND block_date = ? AND start_time = ?`,
+      turfId,
+      bookingDate,
+      startTime
+    );
 
     if (conflictBlocked) {
       return NextResponse.json(
@@ -161,13 +165,12 @@ export async function POST(req: NextRequest) {
     const rate = turf.hourly_rate_inr;
     const totalAmount = rate * 1; // 1 hour standard
 
-    db.prepare(`
-      INSERT INTO bookings (
+    await db.run(
+      `INSERT INTO bookings (
         id, turf_id, player_id, booking_date, start_time, end_time,
         duration_hours, hourly_rate_inr, total_amount_inr, status, created_at, updated_at
       )
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'PENDING', ?, ?)
-    `).run(
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'PENDING', ?, ?)`,
       bookingId,
       turfId,
       user.id,
