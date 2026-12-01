@@ -1,5 +1,6 @@
 import React from 'react';
 import AuthHero from './AuthHero';
+import BrandLogo from './BrandLogo';
 
 interface AuthShellProps {
   children: React.ReactNode;
@@ -51,18 +52,20 @@ export default function AuthShell({
           {/* Content Wrapper */}
           <div className="relative z-10 flex-1 flex flex-col justify-between animate-fadeIn">
             <div>
-              {/* Relocated Branding Section inside Dark Content Section (6-8px spacing between elements, 24-32px before form heading) */}
-              <div className="space-y-1.5 mb-6 sm:mb-7">
-                <p className="text-xs font-bold text-[#B6F45C] tracking-wide">
-                  BookMyPlay
-                </p>
-                <h1 className="text-xl sm:text-2xl font-bold text-[#F5F8F5] tracking-tight leading-snug">
-                  <span className="sr-only">BookMyPlay — </span>
-                  {heroTitle}
-                </h1>
-                <p className="text-xs sm:text-[13px] text-[#A9B9AD] font-medium leading-relaxed">
-                  {heroSubtitle}
-                </p>
+              {/* Relocated Branding Section inside Dark Content Section */}
+              <div className="mb-6 sm:mb-7">
+                <div className="mb-3 sm:mb-3.5">
+                  <BrandLogo variant="horizontal" size="md" priority />
+                </div>
+                <div className="space-y-1.5">
+                  <h1 className="text-xl sm:text-2xl font-bold text-[#F5F8F5] tracking-tight leading-snug">
+                    <span className="sr-only">BookMyPlay — </span>
+                    {heroTitle}
+                  </h1>
+                  <p className="text-xs sm:text-[13px] text-[#A9B9AD] font-medium leading-relaxed">
+                    {heroSubtitle}
+                  </p>
+                </div>
               </div>
 
               {children}

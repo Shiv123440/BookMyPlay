@@ -18,9 +18,12 @@ test.describe('AuthHero Component & Authentication Pages Visual Verification', (
     const naturalWidth = await heroImage.evaluate((img: HTMLImageElement) => img.naturalWidth);
     expect(naturalWidth).toBeGreaterThan(0);
 
-    // Verify branding text is inside dark content section above Welcome back
+    // Verify branding logo & text are inside dark content section above Welcome back
     const content = page.getByTestId('auth-content');
-    await expect(content.getByText('BookMyPlay', { exact: true })).toBeVisible();
+    const brandLogo = content.locator('img[alt="BookMyPlay"][src*="logo-horizontal.png"]');
+    await expect(brandLogo).toBeVisible();
+    const logoWidth = await brandLogo.evaluate((img: HTMLImageElement) => img.naturalWidth);
+    expect(logoWidth).toBeGreaterThan(0);
     await expect(content.locator('text=Your next game awaits.')).toBeVisible();
     await expect(content.locator('text=Play. Connect. Learn. Earn.')).toBeVisible();
 
@@ -43,7 +46,7 @@ test.describe('AuthHero Component & Authentication Pages Visual Verification', (
     await expect(hero.locator('img[src*="auth-turf.webp"]')).toBeVisible();
 
     const content = page.getByTestId('auth-content');
-    await expect(content.getByText('BookMyPlay', { exact: true })).toBeVisible();
+    await expect(content.locator('img[alt="BookMyPlay"][src*="logo-horizontal.png"]')).toBeVisible();
     await expect(content.locator('text=Your next game awaits.')).toBeVisible();
 
     // Verify Step 1 items
@@ -69,7 +72,7 @@ test.describe('AuthHero Component & Authentication Pages Visual Verification', (
     await expect(hero.locator('img[src*="auth-turf.webp"]')).toBeVisible();
 
     const content = page.getByTestId('auth-content');
-    await expect(content.getByText('BookMyPlay', { exact: true })).toBeVisible();
+    await expect(content.locator('img[alt="BookMyPlay"][src*="logo-horizontal.png"]')).toBeVisible();
 
     // Verify Step 2 items
     await expect(page.locator('text=Step 2 of 2')).toBeVisible();
@@ -99,7 +102,7 @@ test.describe('AuthHero Component & Authentication Pages Visual Verification', (
     await expect(hero.locator('img[src*="auth-turf.webp"]')).toBeVisible();
 
     const content = page.getByTestId('auth-content');
-    await expect(content.getByText('BookMyPlay', { exact: true })).toBeVisible();
+    await expect(content.locator('img[alt="BookMyPlay"][src*="logo-horizontal.png"]')).toBeVisible();
     await expect(content.locator('text=Your next game awaits.')).toBeVisible();
 
     // Form items
