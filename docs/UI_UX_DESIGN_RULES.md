@@ -87,7 +87,12 @@ Suggested timings: press 80–120 ms, hover 120–180 ms, dropdown 150–250 ms,
 
 This section is project-specific; ignore it for unrelated projects. Follow the approved MVP requirements and architecture documents.
 
-- Mobile-first, not mobile-only: root layout must span 100% viewport width (`min-h-[100dvh] w-full overflow-x-hidden`) with zero artificial white side margins on desktop.
+- Mobile-first, not mobile-only: root layout must span 100% viewport width (`min-h-[100dvh] w-full`) with zero artificial white side margins on desktop and zero `overflow-x: hidden` band-aids on `body`.
+- Horizontal overflow prevention:
+  - Enforce `box-sizing: border-box` globally and avoid `100vw` on inner containers (use `w-full` / `100%`).
+  - Apply `min-w-0` (`min-width: 0`) to flex and grid children so long content or decorative layers never expand grid tracks.
+  - Wrap decorative glows, blurs, and `preserveAspectRatio="xMidYMid slice"` SVGs inside a dedicated `pointer-events-none absolute inset-0 overflow-hidden` container so they never push `documentElement.scrollWidth` past `clientWidth`.
+  - Verify `document.documentElement.scrollWidth <= document.documentElement.clientWidth` AND zero DOM elements exceed viewport bounds (`rect.right <= clientWidth`) at `360`, `390`, `768`, `1024`, `1366`, `1440`, and `1920` px.
 - Responsive breakpoints:
   - Mobile (`< 768px`): edge-to-edge vertical flow, 20–24px horizontal padding, safe-area insets, natural keyboard scrolling.
   - Tablet (`768px–1023px`): portrait vertical layout with centered readable form (`max-w-[440px]`), or split layout when space allows.
