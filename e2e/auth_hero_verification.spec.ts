@@ -7,12 +7,14 @@ test.describe('AuthHero Component & Authentication Pages Visual Verification', (
     await expect(page).toHaveTitle(/BookMyPlay/);
 
     // Hero banner verification
-    const hero = page.locator('div[class*="overflow-hidden rounded-t-3xl"]');
+    const hero = page.getByTestId('auth-hero');
     await expect(hero).toBeVisible();
 
-    // Verify background image is auth-turf.webp
+    // Verify background image is auth-turf.webp and loaded
     const heroImage = hero.locator('img[src*="auth-turf.webp"]');
     await expect(heroImage).toBeVisible();
+    const naturalWidth = await heroImage.evaluate((img: HTMLImageElement) => img.naturalWidth);
+    expect(naturalWidth).toBeGreaterThan(0);
 
     // Verify branding text at bottom-left
     await expect(hero.getByText('BookMyPlay', { exact: true })).toBeVisible();
@@ -32,8 +34,7 @@ test.describe('AuthHero Component & Authentication Pages Visual Verification', (
   test('2. Verify Hero Banner on Role Selection (Create Account Step 1)', async ({ page }) => {
     await page.goto('/login?mode=register');
 
-    // Hero banner verification
-    const hero = page.locator('div[class*="overflow-hidden rounded-t-3xl"]');
+    const hero = page.getByTestId('auth-hero');
     await expect(hero).toBeVisible();
     await expect(hero.locator('img[src*="auth-turf.webp"]')).toBeVisible();
     await expect(hero.getByText('BookMyPlay', { exact: true })).toBeVisible();
@@ -56,8 +57,7 @@ test.describe('AuthHero Component & Authentication Pages Visual Verification', (
     // Select Turf / Equipment Owner
     await page.click('button:has-text("Turf Owner")');
 
-    // Hero banner verification in Step 2
-    const hero = page.locator('div[class*="overflow-hidden rounded-t-3xl"]');
+    const hero = page.getByTestId('auth-hero');
     await expect(hero).toBeVisible();
     await expect(hero.locator('img[src*="auth-turf.webp"]')).toBeVisible();
     await expect(hero.getByText('BookMyPlay', { exact: true })).toBeVisible();
@@ -76,7 +76,7 @@ test.describe('AuthHero Component & Authentication Pages Visual Verification', (
 
     // Navigate back to step 1 and select Player
     await page.click('button:has-text("Back")');
-    await page.click('button:has-text("Player")');
+    await page.click('button:has(p:text-is("Player"))');
     await expect(page.locator('text=Registering as Player')).toBeVisible();
     await page.screenshot({ path: path.join(__dirname, '../public/screenshots/auth_register_step2_player.png') });
   });
@@ -84,8 +84,7 @@ test.describe('AuthHero Component & Authentication Pages Visual Verification', (
   test('4. Verify Hero Banner on Forgot Password Page', async ({ page }) => {
     await page.goto('/forgot-password');
 
-    // Hero banner verification
-    const hero = page.locator('div[class*="overflow-hidden rounded-t-3xl"]');
+    const hero = page.getByTestId('auth-hero');
     await expect(hero).toBeVisible();
     await expect(hero.locator('img[src*="auth-turf.webp"]')).toBeVisible();
     await expect(hero.getByText('BookMyPlay', { exact: true })).toBeVisible();
@@ -98,5 +97,43 @@ test.describe('AuthHero Component & Authentication Pages Visual Verification', (
 
     // Capture screenshot
     await page.screenshot({ path: path.join(__dirname, '../public/screenshots/auth_forgot_password.png') });
+  });
+
+  test('5. Verify Mobile & Desktop Viewports (360x800, 390x844, 412x915, 430x932, 1440x900)', async ({ page }) => {
+    const viewports = [
+      { name: 'mobile_360', width: 360, height: 800, isMobile: true },
+      { name: 'mobile_390', width: 390, height: 844, isMobile: true },
+      { name: 'mobile_412', width: 412, height: 915, isMobile: true },
+      { name: 'mobile_430', width: 430, height: 932, isMobile: true },
+      { name: 'desktop_1440', width: 1440, height: 900, isMobile: false },
+    ];
+
+    for (const vp of viewports) {
+      await page.setViewportSize({ width: vp.width, height: vp.height });
+      await page.goto('/login');
+
+      // Zero horizontal overflow
+      const hasOverflow = await page.evaluate(() => {
+        return document.documentElement.scrollWidth > document.documentElement.clientWidth;
+      });
+      expect(hasOverflow).toBe(false);
+
+      // On mobile viewports, hero should start right at top (no excessive top whitespace)
+      const heroBox = await page.getByTestId('auth-hero').boundingBox();
+      expect(heroBox).not.toBeNull();
+      if (vp.isMobile && heroBox) {
+        expect(heroBox.y).toBeLessThanOrEqual(4);
+        expect(heroBox.width).toBe(vp.width);
+      }
+
+      // Check submit button >= 48px
+      const btnBox = await page.locator('button[type="submit"]').boundingBox();
+      expect(btnBox).not.toBeNull();
+      if (btnBox) {
+        expect(btnBox.height).toBeGreaterThanOrEqual(48);
+      }
+
+      await page.screenshot({ path: path.join(__dirname, `../public/screenshots/auth_${vp.name}.png`) });
+    }
   });
 });

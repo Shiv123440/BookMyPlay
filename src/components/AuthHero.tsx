@@ -16,32 +16,38 @@ export default function AuthHero({
 }: AuthHeroProps) {
   return (
     <div
-      className={`relative w-full h-[185px] sm:h-[200px] overflow-hidden rounded-t-3xl bg-[#102B20] select-none ${className}`}
+      data-testid="auth-hero"
+      className={`relative w-full h-[215px] sm:h-[235px] md:h-full md:min-h-[560px] overflow-hidden bg-[#101813] select-none ${className}`}
     >
-      {/* Real High-Quality Night Football Turf Photography */}
+      {/* Bright, High-Quality Night Football Turf Photography */}
       <Image
         src="/images/auth-turf.webp"
         alt="Football turf with stadium floodlights at night"
         fill
         priority
         unoptimized
-        className="object-cover object-center"
+        className="object-cover object-center brightness-105 contrast-105"
       />
 
-      {/* Subtle dark green-to-transparent gradient overlays */}
-      <div className="absolute inset-0 bg-gradient-to-t from-[#0F1612] via-[#102B20]/75 to-transparent" />
-      <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-transparent" />
+      {/* Controlled dark overlay: keeps top floodlights/turf bright while blending bottom seamlessly into #101813 */}
+      <div
+        className="absolute inset-0"
+        style={{
+          background:
+            'linear-gradient(180deg, rgba(16, 24, 19, 0.08) 0%, rgba(16, 24, 19, 0.25) 45%, rgba(16, 24, 19, 0.88) 85%, #101813 100%)',
+        }}
+      />
 
       {/* Branding text positioned towards the bottom-left of the hero banner */}
-      <div className="absolute bottom-0 left-0 right-0 p-5 sm:p-6 z-10 flex flex-col justify-end text-left">
-        <span className="text-xs font-bold text-[#A3E635] tracking-wide inline-flex items-center gap-1.5 select-none">
+      <div className="absolute bottom-0 left-0 right-0 px-6 pb-5 md:p-7 z-10 flex flex-col justify-end text-left">
+        <span className="text-xs font-bold text-[#B6F45C] tracking-wide inline-flex items-center gap-1.5 select-none">
           {badge}
         </span>
-        <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight mt-1 leading-snug">
+        <h1 className="text-xl sm:text-2xl font-bold text-[#F5F8F5] tracking-tight mt-1 leading-snug">
           <span className="sr-only">BookMyPlay — </span>
           {title}
         </h1>
-        <p className="text-xs text-slate-300/90 mt-0.5 font-medium leading-relaxed">
+        <p className="text-xs sm:text-[13px] text-[#A9B9AD] mt-0.5 font-medium leading-relaxed">
           {subtitle}
         </p>
       </div>
