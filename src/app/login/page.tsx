@@ -91,16 +91,11 @@ function LoginFormContent() {
         return;
       }
 
-      // Redirect based on role
+      // Redirect based on role using full navigation so the new HttpOnly cookie is immediately sent
       const userRole = data.user.role;
-      if (userRole === 'OWNER') {
-        router.push('/owner');
-      } else if (userRole === 'COACH') {
-        router.push('/coach');
-      } else {
-        router.push('/player');
-      }
-      router.refresh();
+      const targetPath =
+        userRole === 'OWNER' ? '/owner' : userRole === 'COACH' ? '/coach' : '/player';
+      window.location.assign(targetPath);
     } catch {
       setError('A network error occurred. Please check your connection and try again.');
       setLoading(false);
@@ -154,16 +149,11 @@ function LoginFormContent() {
         return;
       }
 
-      // Redirect based on chosen role
+      // Redirect based on chosen role using full navigation so the new HttpOnly cookie is immediately sent
       const userRole = data.user.role;
-      if (userRole === 'OWNER') {
-        router.push('/owner');
-      } else if (userRole === 'COACH') {
-        router.push('/coach');
-      } else {
-        router.push('/player');
-      }
-      router.refresh();
+      const targetPath =
+        userRole === 'OWNER' ? '/owner' : userRole === 'COACH' ? '/coach' : '/player';
+      window.location.assign(targetPath);
     } catch {
       setError('A network error occurred. Please check your connection and try again.');
       setLoading(false);
