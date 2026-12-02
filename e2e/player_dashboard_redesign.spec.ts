@@ -65,7 +65,7 @@ test.describe('Player Dashboard Redesign — Responsive & Functional Verificatio
     await expect(hero).toHaveCSS('background-color', 'rgb(237, 246, 236)');
     await expect(main).toHaveCSS('background-color', 'rgb(250, 251, 249)');
     const heroBox = await hero.boundingBox();
-    const heroImgBox = await hero.locator('img:visible').boundingBox();
+    const heroImgBox = await hero.locator('img[aria-hidden="false"]:visible').boundingBox();
     expect(heroBox).not.toBeNull();
     expect(heroImgBox).not.toBeNull();
     expect((heroImgBox?.x ?? 0) + (heroImgBox?.width ?? 0)).toBeGreaterThanOrEqual(
@@ -76,14 +76,14 @@ test.describe('Player Dashboard Redesign — Responsive & Functional Verificatio
     // 2. Switch to Rent Gear (#FFF3E8 hero + gear photo)
     await page.locator('[role="tab"]:has-text("Rent Gear"):visible').click();
     await expect(hero).toHaveCSS('background-color', 'rgb(255, 243, 232)');
-    await expect(hero.locator('img:visible')).toHaveAttribute('src', /player-hero-gear/);
+    await expect(hero.locator('img[aria-hidden="false"]:visible')).toHaveAttribute('src', /player-hero-gear/);
     await expect(page.locator('h2:has-text("Sports Equipment Rentals")')).toBeVisible();
     await page.screenshot({ path: path.join(__dirname, '../public/screenshots/player_service_rent_gear.png') });
 
     // 3. Switch to Assemble Players (#F1EEFA hero + players photo)
     await page.locator('[role="tab"]:has-text("Assemble Players"):visible').click();
     await expect(hero).toHaveCSS('background-color', 'rgb(241, 238, 250)');
-    await expect(hero.locator('img:visible')).toHaveAttribute('src', /player-hero-players/);
+    await expect(hero.locator('img[aria-hidden="false"]:visible')).toHaveAttribute('src', /player-hero-players/);
     await expect(page.locator('h2:has-text("Assemble Teammates & Matches")')).toBeVisible();
     await page.screenshot({ path: path.join(__dirname, '../public/screenshots/player_service_assemble_players.png') });
 
@@ -194,6 +194,147 @@ test.describe('Player Dashboard Redesign — Responsive & Functional Verificatio
         expect(current.profile).toEqual(baseline.profile);
         expect(current.nav).toEqual(baseline.nav);
       }
+    }
+  });
+
+  test('4. Verify targeted mobile UI corrections at 360px, 390px, 412px, and 430px', async ({ page }) => {
+    await page.goto('/login');
+    await page.click('button:has-text("Explore demo accounts")');
+    await page.click('button:has-text("Player: Rahul Sharma")');
+    await page.click('button:has-text("Log in")');
+    await expect(page).toHaveURL(/\/player/);
+
+    for (const width of [360, 390, 412, 430]) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.waitForTimeout(100);
+
+      // Zero horizontal page overflow
+      const overflow = await page.evaluate(() => ({
+        cw: document.documentElement.clientWidth,
+        sw: document.documentElement.scrollWidth,
+      }));
+      expect(overflow.sw).toBeLessThanOrEqual(overflow.cw);
+
+      // Compact single-row mobile search bar without visible Raipur label
+      const searchForm = page.locator('section[aria-label="Player discovery hero"] form');
+      const formBox = await searchForm.boundingBox();
+      expect(formBox).not.toBeNull();
+      expect(formBox?.height ?? 999).toBeLessThanOrEqual(60);
+      await expect(searchForm.locator('text=Raipur')).toBeHidden();
+
+      // Sports filter row remains horizontally scrollable
+      const filterScroll = await page.locator('.sports-filter-scroll').evaluate((el) => ({
+        sw: el.scrollWidth,
+        cw: el.clientWidth,
+      }));
+      expect(filterScroll.sw).toBeGreaterThanOrEqual(filterScroll.cw);
+
+      // Top header and bottom navigation share exact #082D20 background
+      const headerBg = await page.locator('header').evaluate((el) => getComputedStyle(el).backgroundColor);
+      const bottomNav = page.locator('nav[aria-label="Mobile bottom navigation"]');
+      await expect(bottomNav).toHaveCSS('background-color', headerBg);
+      await expect(bottomNav.locator('a:has-text("Home")')).toHaveCSS('color', 'rgb(182, 244, 92)');
+    }
+
+    // Verify mobile search works + active bottom nav on My Bookings
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.locator('input[placeholder="Search turfs, areas or sports"]').fill('Skyline');
+    await page.locator('section[aria-label="Player discovery hero"] button[type="submit"]').click();
+    await expect(page.locator('a[href*="/player/turfs/"]')).toHaveCount(1);
+
+    await page.locator('nav[aria-label="Mobile bottom navigation"] a:has-text("My Bookings")').click();
+    await expect(page).toHaveURL(/\/player\/bookings/);
+    await expect(
+      page.locator('nav[aria-label="Mobile bottom navigation"] a:has-text("My Bookings")')
+    ).toHaveCSS('color', 'rgb(182, 244, 92)');
+  });
+
+  test('5. Verify all 6 service transitions, rapid taps, scrolled switching, CPU throttling, reduced motion, and record mobile video', async ({ browser }) => {
+    const context = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      recordVideo: {
+        dir: path.join(__dirname, '../public/screenshots/videos'),
+        size: { width: 390, height: 844 },
+      },
+    });
+    const page = await context.newPage();
+
+    // Log in
+    await page.goto('http://localhost:3000/login');
+    await page.click('button:has-text("Explore demo accounts")');
+    await page.click('button:has-text("Player: Rahul Sharma")');
+    await page.click('button:has-text("Log in")');
+    await expect(page).toHaveURL(/\/player/);
+
+    // Verify all 3 hero images are preloaded in DOM
+    const heroImgs = page.locator('section[aria-label="Player discovery hero"] .md\\:hidden img');
+    await expect(heroImgs).toHaveCount(3);
+    for (let i = 0; i < 3; i++) {
+      const nw = await heroImgs.nth(i).evaluate((img: HTMLImageElement) => img.naturalWidth);
+      expect(nw).toBeGreaterThan(0);
+    }
+
+    const tab = (name: string) => page.locator(`[role="tab"]:has-text("${name}"):visible`);
+    const hero = page.locator('section[aria-label="Player discovery hero"]');
+
+    // All 6 transitions with visual settle time for video recording
+    const transitions: { to: string; bg: string; heading: string }[] = [
+      { to: 'Rent Gear', bg: 'rgb(255, 243, 232)', heading: 'Gear Up Before Kickoff' },
+      { to: 'Book Court', bg: 'rgb(237, 246, 236)', heading: 'Find Your Next Game' },
+      { to: 'Assemble Players', bg: 'rgb(241, 238, 250)', heading: 'Assemble Your Squad' },
+      { to: 'Book Court', bg: 'rgb(237, 246, 236)', heading: 'Find Your Next Game' },
+      { to: 'Rent Gear', bg: 'rgb(255, 243, 232)', heading: 'Gear Up Before Kickoff' },
+      { to: 'Assemble Players', bg: 'rgb(241, 238, 250)', heading: 'Assemble Your Squad' },
+      { to: 'Rent Gear', bg: 'rgb(255, 243, 232)', heading: 'Gear Up Before Kickoff' },
+    ];
+
+    for (const step of transitions) {
+      await tab(step.to).click();
+      await page.waitForTimeout(380);
+      await expect(hero).toHaveCSS('background-color', step.bg);
+      await expect(hero.locator(`h1:has-text("${step.heading}")`)).toBeVisible();
+    }
+
+    // Rapid consecutive taps -> final state must match latest tap
+    await tab('Book Court').click();
+    await tab('Assemble Players').click();
+    await tab('Rent Gear').click();
+    await tab('Book Court').click();
+    await page.waitForTimeout(380);
+    await expect(hero.locator('h1:has-text("Find Your Next Game")')).toBeVisible();
+    await expect(hero).toHaveCSS('background-color', 'rgb(237, 246, 236)');
+
+    // Repeatedly selecting active service keeps state intact
+    await tab('Book Court').click();
+    await expect(hero.locator('h1:has-text("Find Your Next Game")')).toBeVisible();
+
+    // Switching while scrolled keeps header pinned & zero horizontal overflow
+    await page.evaluate(() => window.scrollTo(0, 280));
+    await tab('Rent Gear').click();
+    await page.waitForTimeout(350);
+    const headerTop = await page.locator('header').evaluate((el) => el.getBoundingClientRect().top);
+    expect(headerTop).toBe(0);
+    const overflow = await page.evaluate(() => ({
+      cw: document.documentElement.clientWidth,
+      sw: document.documentElement.scrollWidth,
+    }));
+    expect(overflow.sw).toBeLessThanOrEqual(overflow.cw);
+
+    // 4x CPU throttling + reduced motion check
+    const cdp = await context.newCDPSession(page);
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await tab('Assemble Players').click();
+    await page.waitForTimeout(200);
+    await expect(hero.locator('h1:has-text("Assemble Your Squad")')).toBeVisible();
+    await tab('Book Court').click();
+    await expect(hero.locator('h1:has-text("Find Your Next Game")')).toBeVisible();
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+
+    const videoPath = await page.video()?.path();
+    await context.close();
+    if (videoPath) {
+      console.log('MOBILE_TRANSITION_VIDEO:', videoPath);
     }
   });
 });

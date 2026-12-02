@@ -21,9 +21,17 @@ function ConcaveShoulder({ side, fill }: { side: 'left' | 'right'; fill: string 
       }`}
     >
       {side === 'left' ? (
-        <path d="M12,0 L12,12 L0,12 A12,12 0 0 0 12,0 Z" fill={fill} />
+        <path
+          d="M12,0 L12,12 L0,12 A12,12 0 0 0 12,0 Z"
+          fill={fill}
+          className="transition-[fill] duration-[270ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+        />
       ) : (
-        <path d="M0,0 L0,12 L12,12 A12,12 0 0 1 0,0 Z" fill={fill} />
+        <path
+          d="M0,0 L0,12 L12,12 A12,12 0 0 1 0,0 Z"
+          fill={fill}
+          className="transition-[fill] duration-[270ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+        />
       )}
     </svg>
   );
@@ -35,6 +43,8 @@ export default function ServiceSwitcher({
   variant,
 }: ServiceSwitcherProps) {
   const isMobile = variant === 'mobile';
+  const activeIndex = Math.max(0, ORDERED_SERVICES.indexOf(activeService));
+  const activeTheme = SERVICE_THEMES[activeService];
 
   if (isMobile) {
     return (
@@ -42,8 +52,22 @@ export default function ServiceSwitcher({
         <div
           role="tablist"
           aria-label="BookMyPlay services"
-          className="grid grid-cols-3 items-end gap-1"
+          className="relative grid grid-cols-3 items-end"
         >
+          {/* Continuous GPU-accelerated sliding curved-tab surface */}
+          <div
+            aria-hidden="true"
+            style={{
+              width: 'calc(100% / 3)',
+              transform: `translate3d(${activeIndex * 100}%, 0, 0)`,
+              backgroundColor: activeTheme.bgHex,
+            }}
+            className="pointer-events-none absolute bottom-0 left-0 h-[48px] rounded-t-2xl z-0 transition-[transform,background-color] duration-[270ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none will-change-transform"
+          >
+            <ConcaveShoulder side="left" fill={activeTheme.bgHex} />
+            <ConcaveShoulder side="right" fill={activeTheme.bgHex} />
+          </div>
+
           {ORDERED_SERVICES.map((id) => {
             const theme = SERVICE_THEMES[id];
             const isActive = activeService === id;
@@ -55,24 +79,18 @@ export default function ServiceSwitcher({
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => onSelect(id)}
-                style={{
-                  backgroundColor: isActive ? theme.bgHex : 'rgba(255, 255, 255, 0.08)',
-                }}
-                className={`relative flex flex-col items-center justify-center text-center transition-all duration-200 motion-reduce:transition-none min-h-[46px] px-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B6F45C] ${
-                  isActive
-                    ? 'rounded-t-2xl pt-2.5 pb-2.5 z-10 text-[#14221A]'
-                    : 'rounded-t-xl mb-1.5 py-2 text-white/85 hover:text-white'
+                className={`relative z-10 flex flex-col items-center justify-center text-center min-h-[48px] px-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B6F45C] active:scale-[0.97] transition-[color,transform] duration-[90ms] motion-reduce:transition-none motion-reduce:active:scale-100 ${
+                  isActive ? 'text-[#104D35]' : 'text-white/85 hover:text-white'
                 }`}
               >
-                {isActive && (
-                  <>
-                    <ConcaveShoulder side="left" fill={theme.bgHex} />
-                    <ConcaveShoulder side="right" fill={theme.bgHex} />
-                  </>
-                )}
-
                 <span
-                  className={`text-xs sm:text-[13px] leading-tight tracking-tight ${
+                  aria-hidden="true"
+                  className={`absolute inset-x-0.5 top-1 bottom-1.5 rounded-t-xl -z-10 transition-opacity duration-[200ms] motion-reduce:transition-none ${
+                    isActive ? 'opacity-0' : 'opacity-100 bg-white/[0.08]'
+                  }`}
+                />
+                <span
+                  className={`text-xs sm:text-[13px] leading-tight tracking-tight transition-colors duration-[220ms] motion-reduce:transition-none ${
                     isActive ? 'font-bold text-[#104D35]' : 'font-semibold'
                   }`}
                 >

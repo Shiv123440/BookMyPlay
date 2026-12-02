@@ -26,18 +26,31 @@ interface PlayerFeedViewProps {
   initialSport?: string;
 }
 
+const SERVICE_ORDER: ServiceId[] = ['rent-equipment', 'book-court', 'assemble-players'];
+
 export default function PlayerFeedView({
   user,
   turfs,
   initialSport = 'ALL',
 }: PlayerFeedViewProps) {
   const [activeService, setActiveService] = useState<ServiceId>('book-court');
+  const [transitionDirection, setTransitionDirection] = useState<1 | -1>(1);
+  const [hasSwitched, setHasSwitched] = useState<boolean>(false);
   const [selectedSport, setSelectedSport] = useState<string>(initialSport);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [sortBy, setSortBy] = useState<SortOption>('recommended');
   const [profileOpen, setProfileOpen] = useState<boolean>(false);
 
   const venuesRef = useRef<HTMLDivElement>(null);
+
+  const handleSelectService = (nextService: ServiceId) => {
+    if (nextService === activeService) return;
+    const prevIdx = SERVICE_ORDER.indexOf(activeService);
+    const nextIdx = SERVICE_ORDER.indexOf(nextService);
+    setTransitionDirection(nextIdx >= prevIdx ? 1 : -1);
+    setHasSwitched(true);
+    setActiveService(nextService);
+  };
 
   const filteredTurfs = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -79,26 +92,28 @@ export default function PlayerFeedView({
       {/* 1. Persistent Top Header */}
       <PlayerHeader user={user} onProfileClick={() => setProfileOpen(true)} />
 
-      {/* 2. Mobile Service Switcher (directly under header, Swiggy-inspired curved folder tabs) */}
+      {/* 2. Mobile Service Switcher (directly under header, Swiggy-inspired sliding curved folder tab) */}
       <ServiceSwitcher
         activeService={activeService}
-        onSelect={setActiveService}
+        onSelect={handleSelectService}
         variant="mobile"
       />
 
-      {/* 3. Hero Section (full-width composition with football photography & live search) */}
+      {/* 3. Hero Section (full-width composition with preloaded photography & live search) */}
       <PlayerHero
         activeService={activeService}
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
         onSearchSubmit={handleSearchSubmit}
         city="Raipur"
+        transitionDirection={transitionDirection}
+        hasSwitched={hasSwitched}
       />
 
       {/* 4. Desktop Service Switcher (directly under hero, merging into service content) */}
       <ServiceSwitcher
         activeService={activeService}
-        onSelect={setActiveService}
+        onSelect={handleSelectService}
         variant="desktop"
       />
 
@@ -106,9 +121,18 @@ export default function PlayerFeedView({
       <main
         ref={venuesRef}
         style={{ '--service-bg': activeTheme.bgHex } as React.CSSProperties}
-        className="flex-1 w-full bg-[var(--service-bg)] md:bg-[#FAFBF9] transition-colors duration-200 motion-reduce:transition-none"
+        className="flex-1 w-full bg-[var(--service-bg)] md:bg-[#FAFBF9] transition-[background-color] duration-[270ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
       >
-        <div className="mx-auto max-w-[1440px] px-4 sm:px-6 md:px-8 lg:px-10 xl:px-12 py-5 sm:py-7 md:py-8">
+        <div
+          key={activeService}
+          className={`mx-auto max-w-[1440px] px-4 sm:px-6 md:px-8 lg:px-10 xl:px-12 py-5 sm:py-7 md:py-8 ${
+            hasSwitched
+              ? transitionDirection > 0
+                ? 'animate-service-from-right'
+                : 'animate-service-from-left'
+              : ''
+          }`}
+        >
           {activeService === 'book-court' ? (
             <div className="space-y-5">
               {/* Section Header + Actual Count + Sort */}
@@ -149,7 +173,7 @@ export default function PlayerFeedView({
               <div
                 role="group"
                 aria-label="Filter by sport"
-                className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar"
+                className="flex items-center gap-2 sports-filter-scroll"
               >
                 {SPORTS_FILTERS.map((sp) => {
                   const active = selectedSport === sp;
@@ -202,7 +226,7 @@ export default function PlayerFeedView({
           ) : (
             <ComingSoonSection
               service={activeService}
-              onReturnToBookCourt={() => setActiveService('book-court')}
+              onReturnToBookCourt={() => handleSelectService('book-court')}
             />
           )}
         </div>
