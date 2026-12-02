@@ -1,178 +1,225 @@
 'use client';
 
-import React, { useState } from 'react';
-import Link from 'next/link';
-import { MapPin, Clock, Package, Users } from 'lucide-react';
-import PlayerServiceSelector from '@/components/PlayerServiceSelector';
-
-interface TurfItem {
-  id: string;
-  name: string;
-  address: string;
-  city: string;
-  sports: string[];
-  hourlyRateInr: number;
-  openingTime: string;
-  closingTime: string;
-  coverImage: string;
-}
+import React, { useState, useMemo, useRef } from 'react';
+import PlayerHeader from '@/components/player/PlayerHeader';
+import ServiceSwitcher from '@/components/player/ServiceSwitcher';
+import PlayerHero from '@/components/player/PlayerHero';
+import VenueCard, { VenueItem } from '@/components/player/VenueCard';
+import ComingSoonSection from '@/components/player/ComingSoonSection';
+import MobileBottomNavigation from '@/components/player/MobileBottomNavigation';
+import ProfileModal from '@/components/player/ProfileModal';
+import { SERVICE_THEMES, ServiceId } from '@/components/player/serviceThemes';
 
 const SPORTS_FILTERS = ['ALL', 'Football', 'Cricket', 'Badminton', 'Tennis', 'Basketball'];
 
+type SortOption = 'recommended' | 'price-asc' | 'price-desc';
+
+interface PlayerFeedViewProps {
+  user: {
+    id: string;
+    phone: string;
+    role: string;
+    fullName: string;
+    primarySport?: string | null;
+  };
+  turfs: VenueItem[];
+  initialSport?: string;
+}
+
 export default function PlayerFeedView({
+  user,
   turfs,
   initialSport = 'ALL',
-}: {
-  turfs: TurfItem[];
-  initialSport?: string;
-}) {
-  const [activeTab, setActiveTab] = useState<'book-court' | 'rent-equipment' | 'assemble-players'>('book-court');
+}: PlayerFeedViewProps) {
+  const [activeService, setActiveService] = useState<ServiceId>('book-court');
   const [selectedSport, setSelectedSport] = useState<string>(initialSport);
+  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [sortBy, setSortBy] = useState<SortOption>('recommended');
+  const [profileOpen, setProfileOpen] = useState<boolean>(false);
 
-  const filteredTurfs = turfs.filter((t) => {
-    if (selectedSport === 'ALL') return true;
-    return t.sports.some((s) => s.toLowerCase() === selectedSport.toLowerCase());
-  });
+  const venuesRef = useRef<HTMLDivElement>(null);
+
+  const filteredTurfs = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+
+    const list = turfs.filter((t) => {
+      const matchesSport =
+        selectedSport === 'ALL' ||
+        t.sports.some((s) => s.toLowerCase() === selectedSport.toLowerCase());
+
+      if (!matchesSport) return false;
+      if (!q) return true;
+
+      return (
+        t.name.toLowerCase().includes(q) ||
+        t.address.toLowerCase().includes(q) ||
+        t.city.toLowerCase().includes(q) ||
+        t.sports.some((s) => s.toLowerCase().includes(q))
+      );
+    });
+
+    if (sortBy === 'price-asc') {
+      return [...list].sort((a, b) => a.hourlyRateInr - b.hourlyRateInr);
+    }
+    if (sortBy === 'price-desc') {
+      return [...list].sort((a, b) => b.hourlyRateInr - a.hourlyRateInr);
+    }
+    return list;
+  }, [turfs, selectedSport, searchQuery, sortBy]);
+
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    venuesRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  const activeTheme = SERVICE_THEMES[activeService];
 
   return (
-    <main className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-5">
-      {/* 3-Pillar Service Selector (Swiggy inspired) */}
-      <PlayerServiceSelector activeTab={activeTab} onTabChange={(tab) => setActiveTab(tab)} />
+    <div className="min-h-screen min-h-[100dvh] w-full flex flex-col bg-[#F6F8F6] pb-20 md:pb-0">
+      {/* 1. Persistent Top Header */}
+      <PlayerHeader user={user} onProfileClick={() => setProfileOpen(true)} />
 
-      {/* 1. Tab: Rent Equipment (Placeholder) */}
-      {activeTab === 'rent-equipment' && (
-        <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center space-y-3 shadow-sm">
-          <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-amber-50 text-amber-600 mb-1">
-            <Package className="h-6 w-6" />
-          </div>
-          <h2 className="text-base font-bold text-slate-900">Sports Equipment Rentals</h2>
-          <p className="text-xs text-slate-500 max-w-sm mx-auto leading-relaxed">
-            Rent cricket kits, badminton racquets, footballs, and protective gear alongside your venue bookings or for personal play.
-          </p>
-          <div className="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-[11px] font-semibold">
-            Launching in Phase 2 Marketplace Expansion
-          </div>
-        </div>
-      )}
+      {/* 2. Mobile Service Switcher (directly under header, Swiggy-inspired curved folder tabs) */}
+      <ServiceSwitcher
+        activeService={activeService}
+        onSelect={setActiveService}
+        variant="mobile"
+      />
 
-      {/* 2. Tab: Assemble Players (Placeholder) */}
-      {activeTab === 'assemble-players' && (
-        <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center space-y-3 shadow-sm">
-          <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 mb-1">
-            <Users className="h-6 w-6" />
-          </div>
-          <h2 className="text-base font-bold text-slate-900">Assemble Teammates & Matches</h2>
-          <p className="text-xs text-slate-500 max-w-sm mx-auto leading-relaxed">
-            Find local sports partners, create open matches, split turf reservation costs automatically, and discover competitive opponents.
-          </p>
-          <div className="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-semibold">
-            Launching in Phase 3 Community Release
-          </div>
-        </div>
-      )}
+      {/* 3. Hero Section (full-width composition with football photography & live search) */}
+      <PlayerHero
+        activeService={activeService}
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+        onSearchSubmit={handleSearchSubmit}
+        city="Raipur"
+      />
 
-      {/* 3. Tab: Book Court (Active MVP Core) */}
-      {activeTab === 'book-court' && (
-        <div className="space-y-4">
-          {/* Header & City */}
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-base font-bold text-slate-900">Available Sports Turfs</h1>
-              <p className="text-xs text-slate-500">Verified courts in Raipur</p>
-            </div>
-            <span className="text-xs font-semibold px-2.5 py-1 bg-slate-100 rounded-lg text-slate-700">
-              {filteredTurfs.length} Found
-            </span>
-          </div>
+      {/* 4. Desktop Service Switcher (directly under hero, merging into service content) */}
+      <ServiceSwitcher
+        activeService={activeService}
+        onSelect={setActiveService}
+        variant="desktop"
+      />
 
-          {/* Sport Filter Chips */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
-            {SPORTS_FILTERS.map((sp) => (
-              <button
-                key={sp}
-                type="button"
-                onClick={() => setSelectedSport(sp)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap min-h-[36px] flex items-center transition-colors ${
-                  selectedSport === sp
-                    ? 'bg-slate-900 text-white'
-                    : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
-                }`}
+      {/* 5. Continuous Service-Themed Content Area (Mobile tinted, Desktop predominantly near-white) */}
+      <main
+        ref={venuesRef}
+        style={{ '--service-bg': activeTheme.bgHex } as React.CSSProperties}
+        className="flex-1 w-full bg-[var(--service-bg)] md:bg-[#FAFBF9] transition-colors duration-200 motion-reduce:transition-none"
+      >
+        <div className="mx-auto max-w-[1440px] px-4 sm:px-6 md:px-8 lg:px-10 xl:px-12 py-5 sm:py-7 md:py-8">
+          {activeService === 'book-court' ? (
+            <div className="space-y-5">
+              {/* Section Header + Actual Count + Sort */}
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                <div>
+                  <div className="flex items-center gap-2.5">
+                    <h2 className="text-lg sm:text-xl font-extrabold text-[#14221A] tracking-tight">
+                      Explore sports venues in Raipur
+                    </h2>
+                    <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-white border border-[#E2E8E3] text-[#104D35] tabular-nums">
+                      {filteredTurfs.length} {filteredTurfs.length === 1 ? 'Venue' : 'Venues'}
+                    </span>
+                  </div>
+                  <p className="text-xs sm:text-[13px] text-[#66736B] mt-0.5">
+                    Find a court for your next game.
+                  </p>
+                </div>
+
+                {/* Clean Sort Control */}
+                <div className="flex items-center gap-2 shrink-0 self-start sm:self-auto">
+                  <label htmlFor="sort-venues" className="text-xs font-medium text-[#66736B]">
+                    Sort by:
+                  </label>
+                  <select
+                    id="sort-venues"
+                    value={sortBy}
+                    onChange={(e) => setSortBy(e.target.value as SortOption)}
+                    className="rounded-lg bg-white border border-[#E2E8E3] px-3 py-2 text-xs font-semibold text-[#14221A] focus:outline-none focus:border-[#104D35] min-h-[38px]"
+                  >
+                    <option value="recommended">Recommended</option>
+                    <option value="price-asc">Price: Low to High</option>
+                    <option value="price-desc">Price: High to Low</option>
+                  </select>
+                </div>
+              </div>
+
+              {/* Clean Text-Based Sports Category Filters */}
+              <div
+                role="group"
+                aria-label="Filter by sport"
+                className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar"
               >
-                {sp === 'ALL' ? 'All Sports' : sp}
-              </button>
-            ))}
-          </div>
+                {SPORTS_FILTERS.map((sp) => {
+                  const active = selectedSport === sp;
+                  return (
+                    <button
+                      key={sp}
+                      type="button"
+                      onClick={() => setSelectedSport(sp)}
+                      aria-pressed={active}
+                      className={`px-3.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap min-h-[38px] transition-colors duration-150 shrink-0 ${
+                        active
+                          ? 'bg-[#104D35] text-white'
+                          : 'bg-white text-[#14221A] border border-[#E2E8E3] hover:bg-[#F6F8F6]'
+                      }`}
+                    >
+                      {sp === 'ALL' ? 'All Sports' : sp}
+                    </button>
+                  );
+                })}
+              </div>
 
-          {/* Turf List */}
-          {filteredTurfs.length === 0 ? (
-            <div className="bg-white p-8 rounded-xl border border-slate-200 text-center space-y-2">
-              <p className="text-sm font-semibold text-slate-800">No facilities found for {selectedSport}.</p>
-              <p className="text-xs text-slate-500">Try selecting another sport category or view all sports.</p>
-              <button
-                type="button"
-                onClick={() => setSelectedSport('ALL')}
-                className="mt-2 text-xs font-semibold text-emerald-700 hover:underline min-h-[44px] flex items-center justify-center mx-auto"
-              >
-                View All Sports
-              </button>
+              {/* Responsive Venue Grid (1 col mobile, 2 tablet, 3 laptop, 4 large desktop) */}
+              {filteredTurfs.length === 0 ? (
+                <div className="bg-white rounded-2xl border border-[#E2E8E3] p-8 sm:p-12 text-center space-y-2.5">
+                  <p className="text-sm font-bold text-[#14221A]">
+                    No sports venues match your current filter.
+                  </p>
+                  <p className="text-xs text-[#66736B]">
+                    Try clearing your search or selecting All Sports.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedSport('ALL');
+                      setSearchQuery('');
+                    }}
+                    className="mt-2 inline-flex items-center justify-center rounded-lg bg-[#B6F45C] hover:bg-[#c5f876] text-[#102B20] font-bold text-xs px-4 py-2.5 min-h-[44px]"
+                  >
+                    Reset Filters
+                  </button>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 lg:gap-5">
+                  {filteredTurfs.map((turf) => (
+                    <VenueCard key={turf.id} turf={turf} />
+                  ))}
+                </div>
+              )}
             </div>
           ) : (
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {filteredTurfs.map((turf) => (
-                <Link
-                  key={turf.id}
-                  href={`/player/turfs/${turf.id}`}
-                  className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm hover:border-emerald-500 transition-all block group focus-visible:ring-2 focus-visible:ring-emerald-600"
-                >
-                  {/* Photo Banner */}
-                  <div className="relative h-44 w-full bg-slate-100 overflow-hidden">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={turf.coverImage}
-                      alt={turf.name}
-                      className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300"
-                    />
-                    <div className="absolute bottom-2 left-2 flex flex-wrap gap-1">
-                      {turf.sports.slice(0, 2).map((s, idx) => (
-                        <span key={idx} className="bg-slate-900/80 backdrop-blur-sm text-white text-[10px] font-semibold px-2 py-0.5 rounded">
-                          {s}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Body Content */}
-                  <div className="p-3.5 space-y-2">
-                    <div className="flex items-start justify-between gap-1">
-                      <h2 className="text-sm font-bold text-slate-900 line-clamp-1 group-hover:text-emerald-700 transition-colors">
-                        {turf.name}
-                      </h2>
-                      <span className="text-sm font-bold text-emerald-700 tabular-nums whitespace-nowrap">
-                        ₹{turf.hourlyRateInr}<span className="text-[10px] font-normal text-slate-500">/hr</span>
-                      </span>
-                    </div>
-
-                    <p className="text-xs text-slate-500 flex items-center gap-1 line-clamp-1">
-                      <MapPin className="h-3 w-3 shrink-0 text-slate-400" />
-                      {turf.address}, {turf.city}
-                    </p>
-
-                    <div className="flex items-center justify-between text-xs text-slate-600 pt-1 border-t border-slate-100">
-                      <span className="flex items-center gap-1 tabular-nums">
-                        <Clock className="h-3 w-3 text-slate-400" />
-                        {turf.openingTime} - {turf.closingTime}
-                      </span>
-                      <span className="font-semibold text-emerald-700 flex items-center gap-0.5">
-                        Select Slot →
-                      </span>
-                    </div>
-                  </div>
-                </Link>
-              ))}
-            </div>
+            <ComingSoonSection
+              service={activeService}
+              onReturnToBookCourt={() => setActiveService('book-court')}
+            />
           )}
         </div>
-      )}
-    </main>
+      </main>
+
+      {/* 6. Mobile Fixed Bottom Navigation */}
+      <MobileBottomNavigation
+        onOpenProfile={() => setProfileOpen(true)}
+        profileOpen={profileOpen}
+      />
+
+      {/* 7. Profile Modal / Sheet */}
+      <ProfileModal
+        open={profileOpen}
+        onClose={() => setProfileOpen(false)}
+        user={user}
+      />
+    </div>
   );
 }

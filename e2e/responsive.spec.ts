@@ -44,9 +44,9 @@ test.describe('Responsive Design & Viewport Ergonomics', () => {
       expect(playerScroll).toBe(false);
 
       // Verify 3 top service pills
-      await expect(page.locator('button:has-text("Rent Gear")')).toBeVisible();
-      await expect(page.locator('button:has-text("Book Court")')).toBeVisible();
-      await expect(page.locator('button:has-text("Assemble")')).toBeVisible();
+      await expect(page.locator('button:has-text("Rent Gear"):visible')).toBeVisible();
+      await expect(page.locator('button:has-text("Book Court"):visible')).toBeVisible();
+      await expect(page.locator('button:has-text("Assemble"):visible')).toBeVisible();
 
       // 3. Turf Details View
       await page.click('a[href*="/player/turfs/"] >> nth=0');

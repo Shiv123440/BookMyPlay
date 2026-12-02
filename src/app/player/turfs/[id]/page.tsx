@@ -5,6 +5,7 @@ import db from '@/lib/db';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import TurfBookingClient from './TurfBookingClient';
+import PlayerPageChrome from '@/components/player/PlayerPageChrome';
 
 export default async function TurfDetailsPage({ params }: { params: { id: string } }) {
   const user = await getSessionUser();
@@ -54,20 +55,20 @@ export default async function TurfDetailsPage({ params }: { params: { id: string
   };
 
   return (
-    <div className="min-h-screen pb-24">
-      <div className="sticky top-0 z-40 w-full bg-white border-b border-slate-200">
-        <div className="mx-auto max-w-4xl px-4 sm:px-6 py-3 flex items-center justify-between">
-          <Link href="/player" className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 hover:text-slate-900 min-h-[44px]">
+    <PlayerPageChrome user={user} showBottomNav={false}>
+      <div className="w-full bg-white border-b border-[#E2E8E3]">
+        <div className="mx-auto max-w-4xl px-4 sm:px-6 py-2.5 flex items-center justify-between">
+          <Link href="/player" className="flex items-center gap-1.5 text-xs font-semibold text-[#14221A] hover:text-[#104D35] min-h-[40px]">
             <ArrowLeft className="h-4 w-4" />
             Back to Turfs
           </Link>
-          <span className="text-xs font-bold text-slate-900 line-clamp-1 max-w-[200px] sm:max-w-md">
+          <span className="text-xs font-bold text-[#14221A] line-clamp-1 max-w-[200px] sm:max-w-md">
             {formattedTurf.name}
           </span>
         </div>
       </div>
 
       <TurfBookingClient turf={formattedTurf} />
-    </div>
+    </PlayerPageChrome>
   );
 }

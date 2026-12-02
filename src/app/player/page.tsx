@@ -2,7 +2,6 @@ import React from 'react';
 import { redirect } from 'next/navigation';
 import { getSessionUser } from '@/lib/auth';
 import db from '@/lib/db';
-import Navbar from '@/components/Navbar';
 import PlayerFeedView from './PlayerFeedView';
 
 export default async function PlayerDashboardPage({
@@ -38,14 +37,15 @@ export default async function PlayerDashboardPage({
       hourlyRateInr: t.hourly_rate_inr,
       openingTime: t.opening_time,
       closingTime: t.closing_time,
-      coverImage: t.cover_image || t.fallback_image || 'https://images.unsplash.com/photo-1529900748604-07564a03e7a6?auto=format&fit=crop&w=600&q=80',
+      coverImage: t.cover_image || t.fallback_image || '/images/player-hero-football.webp',
     };
   });
 
   return (
-    <div className="min-h-screen pb-20">
-      <Navbar user={user} />
-      <PlayerFeedView turfs={parsedTurfs} initialSport={searchParams.sport || 'ALL'} />
-    </div>
+    <PlayerFeedView
+      user={user}
+      turfs={parsedTurfs}
+      initialSport={searchParams.sport || 'ALL'}
+    />
   );
 }

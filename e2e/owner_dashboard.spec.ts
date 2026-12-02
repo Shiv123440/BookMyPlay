@@ -78,9 +78,9 @@ test.describe('Turf Owner Dashboard & Booking Management Workflow', () => {
 
     // Should redirect to My Bookings with success notification
     await expect(playerPage).toHaveURL(/\/player\/bookings/);
-    await expect(playerPage.locator('text=Pending Approval')).toBeVisible();
+    await expect(playerPage.locator('article span:has-text("Pending")')).toBeVisible();
     await expect(playerPage.locator(`text=${turfName}`)).toBeVisible();
-    await expect(playerPage.locator('text=₹800')).toBeVisible();
+    await expect(playerPage.getByText('₹800', { exact: true })).toBeVisible();
 
     // 8. Owner switches to Booking Requests
     await ownerPage.goto('/owner/requests');
@@ -97,9 +97,9 @@ test.describe('Turf Owner Dashboard & Booking Management Workflow', () => {
     await acceptResponsePromise;
     await expect(ownerPage.locator('span:has-text("ACCEPTED")')).toBeVisible();
 
-    // 10. Player refreshes /player/bookings and verifies status is "Confirmed Slot"
-    await playerPage.reload();
-    await expect(playerPage.locator('text=Confirmed Slot')).toBeVisible();
+    // 10. Player navigates to /player/bookings and verifies status is "Accepted" under Upcoming
+    await playerPage.goto('/player/bookings');
+    await expect(playerPage.locator('article span:has-text("Accepted")')).toBeVisible();
 
     // 11. Check that the 18:00 - 19:00 slot is now disabled / marked Booked
     await playerPage.goto(`/player`);
